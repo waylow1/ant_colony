@@ -11,6 +11,6 @@ private:
 public:
     Queen();
     Queen(int life_span, int age);
-    Ant give_birth();
+    Ant spawn();
     ~Queen();
 };

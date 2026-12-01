@@ -1,5 +1,8 @@
 #pragma once
-#include "ants/domain/ant.hpp"
+#include "ants/domain/worker.hpp"
 
-class Scout : public Ant {
+class Scout : public Worker {
+public:
+    Scout();
+    ~Scout();
 };

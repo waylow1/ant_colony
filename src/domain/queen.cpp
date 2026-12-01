@@ -8,7 +8,7 @@ using namespace std;
 
 Queen::Queen() : life_span_(DEFAULT_QUEEN_LIFE_SPAN), age_(0) {}
 
-Ant Queen::give_birth() {
+Ant Queen::spawn() {
     srand(time(nullptr));
     int random = rand() % 100;
 

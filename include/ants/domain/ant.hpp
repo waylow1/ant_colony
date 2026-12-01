@@ -6,4 +6,6 @@ class Ant : public EatingBehavior, public MovingBehavior {
 protected:
     int life_span;
     int age;
+    virtual void act() = 0;
+    virtual void die() = 0;
 };
