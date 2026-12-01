@@ -1,0 +1,27 @@
+%% Sequence: Soldier
+sequenceDiagram
+    participant Sim as Simulation
+    participant Sol as Soldier
+    participant Terrain
+    participant Slv as Slaver
+    participant Colony
+
+    Sim->>Sol: act
+    Sol->>Colony: eats 0.1 % of a food unit per day (remotely)
+
+    alt every 100 days
+        Sol->>Colony: goes back through the colony center
+    else patrol
+        Sol->>Terrain: moves randomly (known cells)
+        opt meets a slaver
+            Sol->>Slv: tries to kill it (only 1 per turn)
+            opt killed while carrying 2 larvae back
+                Slv->>Colony: the 2 larvae return to the colony
+                Note right of Colony: they become 2 ants<br/>the next day
+            end
+        end
+    end
+
+    opt 1 year reached
+        Sol->>Sol: dies
+    end

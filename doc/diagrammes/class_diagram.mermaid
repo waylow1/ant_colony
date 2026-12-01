@@ -1,0 +1,113 @@
+%% Class diagram (prototype)
+classDiagram
+    direction TB
+
+    class Simulation {
+        -Terrain terrain
+        -Colony colony
+        -list~Ant~ ants
+        -int turn
+        +run()
+        +playTurn()
+        +writeEvolution()
+    }
+
+    class Parameters {
+        all editable parameters
+    }
+
+    class Display {
+        +display()
+    }
+
+    class Terrain {
+        -int width
+        -int height
+        -Cell cells
+        +generate()
+        +evaporateAndDiffusePheromones()
+    }
+
+    class Cell {
+        -CellType type
+        -int food
+        -double pheromones
+        -bool explored
+        -int antCount
+    }
+
+    class CellType {
+        <<enumeration>>
+        EMPTY
+        FOOD
+        COLONY
+        OBSTACLE
+    }
+
+    class Colony {
+        -Position center
+        -double foodStock
+        -list~Cell~ cells
+        +expand()
+    }
+
+    class Ant {
+        <<abstract>>
+        -Position position
+        -int age
+        -int lifeSpan
+        -path memory
+        +act()*
+        +eat()
+        +move()
+        +die()
+    }
+
+    class Queen {
+        -bool attacked
+        +giveBirth()
+    }
+
+    class Worker {
+        -bool major
+        -int carriedFood
+        -int pheromoneReserve
+        +maintainColony()
+        +searchFood()
+        +bringBackFood()
+    }
+
+    class Scout {
+        +explore()
+    }
+
+    class Soldier {
+        +patrol()
+        +attack()
+        +returnToCenter()
+    }
+
+    class Slaver {
+        -int larvae
+        -int daysWithoutFood
+        +stealLarvae()
+        +returnHome()
+    }
+
+    Simulation *-- Terrain
+    Simulation *-- Colony
+    Simulation *-- "0..*" Ant
+    Simulation --> Parameters
+    Simulation --> Display
+    Terrain *-- "*" Cell
+    Cell --> CellType
+    Colony --> "*" Cell
+
+    Ant <|-- Queen
+    Ant <|-- Worker
+    Ant <|-- Soldier
+    Ant <|-- Slaver
+    Worker <|-- Scout
+
+    Soldier ..> Slaver : attacks
+    Slaver ..> Queen : attacks

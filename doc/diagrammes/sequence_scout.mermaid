@@ -1,0 +1,21 @@
+%% Sequence: Scout
+sequenceDiagram
+    participant Sim as Simulation
+    participant Sct as Scout
+    participant Terrain
+    participant Colony
+
+    Sim->>Sct: act
+    Sct->>Colony: eats 0.1 % of a food unit per day (remotely)
+
+    alt first 2 days (minor)
+        Sct->>Colony: works like a minor worker
+    else afterwards
+        Sct->>Terrain: moves randomly
+        Sct->>Terrain: the cell becomes explored
+        Note right of Terrain: workers and soldiers<br/>can now go there
+    end
+
+    opt 1 year reached
+        Sct->>Sct: dies
+    end

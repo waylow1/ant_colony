@@ -1,0 +1,19 @@
+%% Sequence: Queen
+sequenceDiagram
+    participant Sim as Simulation
+    participant Queen
+    participant Colony
+
+    Note over Sim,Colony: Every day
+    Sim->>Queen: new day
+    Queen->>Colony: eats 1 % of a food unit
+
+    alt no food left or 10 years reached
+        Queen->>Sim: the queen dies
+        Sim->>Sim: end of the simulation
+    else attacked by a slaver the day before
+        Queen->>Queen: no birth today
+    else normal case
+        Queen->>Colony: gives birth to 2 ants
+        Note right of Colony: 1st birth = scout<br/>then: 80 % worker,<br/>15 % soldier, 5 % scout
+    end

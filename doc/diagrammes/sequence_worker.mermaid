@@ -1,0 +1,29 @@
+%% Sequence: Worker
+sequenceDiagram
+    participant Sim as Simulation
+    participant Wrk as Worker
+    participant Terrain
+    participant Colony
+
+    Sim->>Wrk: act
+    Wrk->>Colony: eats 0.1 % of a food unit per day (remotely)
+
+    alt first 15 days (minor)
+        Wrk->>Colony: maintains and expands the colony
+    else afterwards (major)
+        loop search
+            Wrk->>Terrain: moves to the cell with the most pheromones
+            Wrk->>Wrk: remembers the path taken
+            Note right of Wrk: only on explored cells<br/>if the trail leads nowhere,<br/>keeps going straight
+        end
+        Wrk->>Terrain: takes 1 food unit
+        loop way back
+            Wrk->>Terrain: drops pheromones (less and less)
+        end
+        Wrk->>Colony: drops the food
+        Wrk->>Wrk: refills its pheromone reserve
+    end
+
+    opt dies (1 year) while carrying food
+        Wrk->>Terrain: leaves the food on the cell
+    end

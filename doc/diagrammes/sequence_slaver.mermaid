@@ -1,0 +1,26 @@
+%% Sequence: Slaver
+sequenceDiagram
+    participant Sim as Simulation
+    participant Slv as Slaver
+    participant Terrain
+    participant Colony
+
+    Note over Sim,Slv: Every 5 to 10 days
+    Sim->>Slv: spawns in one of the 4 corners
+
+    Sim->>Slv: act
+    Slv->>Colony: heads to the colony
+    Slv->>Colony: steals larvae
+    Slv->>Terrain: goes back to its own colony (outside the map)
+
+    alt finds food
+        Slv->>Terrain: eats 0.1 % from a food stock on the map
+    else is inside the colony
+        Slv->>Colony: steals 0.1 % from the stock
+    else 10 days without food
+        Slv->>Slv: dies
+    end
+
+    opt 1 year reached
+        Slv->>Slv: dies
+    end
