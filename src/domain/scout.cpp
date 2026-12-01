@@ -1,0 +1,1 @@
+#include "ants/domain/scout.hpp"

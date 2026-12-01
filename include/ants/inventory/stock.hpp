@@ -1,0 +1,3 @@
+#pragma once
+
+class Stock {};
