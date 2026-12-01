@@ -1,0 +1,26 @@
+%% Séquence : Esclavagiste
+sequenceDiagram
+    participant Sim as Simulation
+    participant Escl as Esclavagiste
+    participant Terrain
+    participant Colonie
+
+    Note over Sim,Escl: Tous les 5 à 10 jours
+    Sim->>Escl: apparaît dans un des 4 coins
+
+    Sim->>Escl: agir
+    Escl->>Colonie: se dirige vers la colonie
+    Escl->>Colonie: vole des larves
+    Escl->>Terrain: repart vers sa colonie (hors du terrain)
+
+    alt trouve de la nourriture
+        Escl->>Terrain: mange 0,1 % sur un stock du terrain
+    else est dans la colonie
+        Escl->>Colonie: vole 0,1 % dans le stock
+    else 10 jours sans manger
+        Escl->>Escl: meurt
+    end
+
+    opt 1 an atteint
+        Escl->>Escl: meurt
+    end

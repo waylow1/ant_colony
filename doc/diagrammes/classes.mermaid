@@ -1,0 +1,113 @@
+%% Diagramme de classes (prototype)
+classDiagram
+    direction TB
+
+    class Simulation {
+        -Terrain terrain
+        -Colonie colonie
+        -liste~Fourmi~ fourmis
+        -int tour
+        +lancer()
+        +jouerTour()
+        +ecrireEvolution()
+    }
+
+    class Parametres {
+        tous les paramètres modifiables
+    }
+
+    class Affichage {
+        +afficher()
+    }
+
+    class Terrain {
+        -int largeur
+        -int hauteur
+        -Case cases
+        +generer()
+        +evaporerEtDiffuserPheromones()
+    }
+
+    class Case {
+        -TypeCase type
+        -int nourriture
+        -double pheromones
+        -bool exploree
+        -int nbFourmis
+    }
+
+    class TypeCase {
+        <<enumeration>>
+        VIERGE
+        NOURRITURE
+        COLONIE
+        OBSTACLE
+    }
+
+    class Colonie {
+        -Position centre
+        -double stockNourriture
+        -liste~Case~ cases
+        +agrandir()
+    }
+
+    class Fourmi {
+        <<abstract>>
+        -Position position
+        -int age
+        -int dureeDeVie
+        -memoire chemin
+        +agir()*
+        +seNourrir()
+        +seDeplacer()
+        +mourir()
+    }
+
+    class Reine {
+        -bool agressee
+        +pondre()
+    }
+
+    class Ouvriere {
+        -bool majeure
+        -int nourritureTransportee
+        -int reservePheromones
+        +entretenirColonie()
+        +chercherNourriture()
+        +rapporterNourriture()
+    }
+
+    class Eclaireur {
+        +explorer()
+    }
+
+    class Soldat {
+        +patrouiller()
+        +attaquer()
+        +retournerAuCentre()
+    }
+
+    class Esclavagiste {
+        -int larves
+        -int joursSansManger
+        +volerLarves()
+        +rentrerChezElle()
+    }
+
+    Simulation *-- Terrain
+    Simulation *-- Colonie
+    Simulation *-- "0..*" Fourmi
+    Simulation --> Parametres
+    Simulation --> Affichage
+    Terrain *-- "*" Case
+    Case --> TypeCase
+    Colonie --> "*" Case
+
+    Fourmi <|-- Reine
+    Fourmi <|-- Ouvriere
+    Fourmi <|-- Soldat
+    Fourmi <|-- Esclavagiste
+    Ouvriere <|-- Eclaireur
+
+    Soldat ..> Esclavagiste : attaque
+    Esclavagiste ..> Reine : agresse

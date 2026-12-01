@@ -1,0 +1,27 @@
+%% Séquence : Soldat
+sequenceDiagram
+    participant Sim as Simulation
+    participant Sol as Soldat
+    participant Terrain
+    participant Escl as Esclavagiste
+    participant Colonie
+
+    Sim->>Sol: agir
+    Sol->>Colonie: mange 0,1 % d'une unité par jour (à distance)
+
+    alt tous les 100 jours
+        Sol->>Colonie: repasse par le centre de la colonie
+    else patrouille
+        Sol->>Terrain: se déplace au hasard (cases connues)
+        opt rencontre un esclavagiste
+            Sol->>Escl: essaie de le tuer (1 seul par tour)
+            opt tué alors qu'il ramenait 2 larves
+                Escl->>Colonie: les 2 larves reviennent à la colonie
+                Note right of Colonie: elles deviennent 2 fourmis<br/>le jour suivant
+            end
+        end
+    end
+
+    opt 1 an atteint
+        Sol->>Sol: meurt
+    end

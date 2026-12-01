@@ -1,0 +1,19 @@
+%% Séquence : Reine
+sequenceDiagram
+    participant Sim as Simulation
+    participant Reine
+    participant Colonie
+
+    Note over Sim,Colonie: Chaque jour
+    Sim->>Reine: nouvelle journée
+    Reine->>Colonie: mange 1 % d'une unité de nourriture
+
+    alt plus de nourriture ou 10 ans atteints
+        Reine->>Sim: la reine meurt
+        Sim->>Sim: fin de la simulation
+    else agressée par un esclavagiste la veille
+        Reine->>Reine: pas de naissance aujourd'hui
+    else cas normal
+        Reine->>Colonie: donne naissance à 2 fourmis
+        Note right of Colonie: 1re naissance = éclaireur<br/>ensuite : 80 % ouvrière,<br/>15 % soldat, 5 % éclaireur
+    end
