@@ -1,6 +1,11 @@
 #include "ants/domain/scout.hpp"
 
-using namespace std;
+Scout::Scout(Position position) : Worker(position) {}
 
-Scout::Scout() {}
-Scout::~Scout() {}
+void Scout::act() {
+    advanceDay();
+}
+
+void Scout::explore(Position destination) {
+    move(destination);
+}

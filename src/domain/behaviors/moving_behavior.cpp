@@ -1,1 +1,0 @@
-#include "ants/domain/behaviors/moving_behavior.hpp"

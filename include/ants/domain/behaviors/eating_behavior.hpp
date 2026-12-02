@@ -3,5 +3,5 @@
 class EatingBehavior {
 public:
     virtual ~EatingBehavior() = default;
-    virtual void eat() = 0;
+    virtual void eat(double& foodStock) = 0;
 };

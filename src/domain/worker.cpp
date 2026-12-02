@@ -1,5 +1,41 @@
 #include "ants/domain/worker.hpp"
 
-Worker::Worker() = default;
+#include <cmath>
+#include <stdexcept>
+using namespace std;
 
-Worker::~Worker() = default;
+Worker::Worker(Position position) : Ant(365, 0, position) {}
+
+void Worker::act() {
+    advanceDay();
+}
+
+void Worker::takeFood(int& availableFood) {
+    requireAlive();
+    if (availableFood < 0) {
+        throw invalid_argument("Invalid available food");
+    }
+    if (carriedFood_ != 0 || availableFood == 0) {
+        throw logic_error("Worker cannot take food");
+    }
+    --availableFood;
+    carriedFood_ = 1;
+}
+
+void Worker::bringBackFood(double& foodStock) {
+    requireAlive();
+    if (!isfinite(foodStock) || foodStock < 0 || !isfinite(foodStock + carriedFood_)) {
+        throw std::invalid_argument("Invalid food stock");
+    }
+    foodStock += carriedFood_;
+    carriedFood_ = 0;
+    pheromoneReserve_ = 100;
+}
+
+double Worker::dropPheromone() {
+    requireAlive();
+    if (pheromoneReserve_ == 0) {
+        return 0.0;
+    }
+    return pheromoneReserve_-- / 100.0;
+}
