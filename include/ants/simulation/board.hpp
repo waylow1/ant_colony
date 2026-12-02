@@ -9,3 +9,4 @@ public:
     Board(int width, int height);
     void run() const noexcept;
 };
+ 

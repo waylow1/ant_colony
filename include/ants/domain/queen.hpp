@@ -1,5 +1,6 @@
 #pragma once
 #include "ants/domain/ant.hpp"
+#include <memory>
 
 #define DEFAULT_QUEEN_LIFE_SPAN 87600
 
@@ -11,6 +12,6 @@ private:
 public:
     Queen();
     Queen(int life_span, int age);
-    Ant spawn();
+    std::unique_ptr<Ant> spawn();
     ~Queen();
 };
