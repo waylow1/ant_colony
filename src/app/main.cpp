@@ -4,7 +4,7 @@
 using namespace std;
 
 int main() {
-    std::srand(static_cast<unsigned int>(std::time(nullptr)));
-    cout << "Hello, World!" << std::endl;
-    return 0;
+  std::srand(static_cast<unsigned int>(std::time(nullptr)));
+  cout << "Hello, World!" << std::endl;
+  return 0;
 }

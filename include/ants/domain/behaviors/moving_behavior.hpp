@@ -4,6 +4,6 @@
 
 class MovingBehavior {
 public:
-    virtual ~MovingBehavior() = default;
-    virtual void move(Position destination) = 0;
+  virtual ~MovingBehavior() = default;
+  virtual void move(Position destination) = 0;
 };

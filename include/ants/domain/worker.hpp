@@ -4,16 +4,16 @@
 
 class Worker : public Ant {
 public:
-    explicit Worker(Position position = {});
-    void act() override;
-    virtual bool major() const noexcept { return age() >= 15; }
-    int carriedFood() const noexcept { return carriedFood_; }
-    int pheromoneReserve() const noexcept { return pheromoneReserve_; }
-    void takeFood(int& availableFood);
-    void bringBackFood(double& foodStock);
-    double dropPheromone();
+  explicit Worker(Position position = {});
+  void act() override;
+  virtual bool major() const noexcept { return age() >= 15; }
+  int carriedFood() const noexcept { return carriedFood_; }
+  int pheromoneReserve() const noexcept { return pheromoneReserve_; }
+  void takeFood(int &availableFood);
+  void bringBackFood(double &foodStock);
+  double dropPheromone();
 
 private:
-    int carriedFood_ = 0;
-    int pheromoneReserve_ = 100;
+  int carriedFood_ = 0;
+  int pheromoneReserve_ = 100;
 };

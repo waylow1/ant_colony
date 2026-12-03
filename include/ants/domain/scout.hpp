@@ -3,8 +3,8 @@
 
 class Scout : public Worker {
 public:
-    explicit Scout(Position position = {});
-    void act() override;
-    bool major() const noexcept override { return age() >= 2; }
-    void explore(Position destination);
+  explicit Scout(Position position = {});
+  void act() override;
+  bool major() const noexcept override { return age() >= 2; }
+  void explore(Position destination);
 };

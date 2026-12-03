@@ -4,16 +4,16 @@
 Soldier::Soldier(Position position) : Ant(365, 0, position) {}
 
 void Soldier::act() {
-    advanceDay();
-    attackedThisDay_ = false;
+  advanceDay();
+  attackedThisDay_ = false;
 }
 
-bool Soldier::attack(SlaveMaster& slaver) {
-    requireAlive();
-    if (attackedThisDay_ || !slaver.alive() || position() != slaver.position()) {
-        return false;
-    }
-    slaver.die();
-    attackedThisDay_ = true;
-    return true;
+bool Soldier::attack(SlaveMaster &slaver) {
+  requireAlive();
+  if (attackedThisDay_ || !slaver.alive() || position() != slaver.position()) {
+    return false;
+  }
+  slaver.die();
+  attackedThisDay_ = true;
+  return true;
 }
