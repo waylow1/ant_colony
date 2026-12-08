@@ -58,7 +58,7 @@ void testEvenSizeIsRefused() {
   }
   check(threw, "Even width was accepted");
 }
-} // namespace
+}
 
 int main() {
   try {

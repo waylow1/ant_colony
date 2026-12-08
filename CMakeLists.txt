@@ -13,9 +13,14 @@ set(ANTS_DOMAIN_SOURCES
     src/domain/worker.cpp
 )
 
+set(ANTS_SIMULATION_SOURCES
+    src/simulation/terrain.cpp
+)
+
 add_executable(ants_colony
     src/app/main.cpp
     ${ANTS_DOMAIN_SOURCES}
+    ${ANTS_SIMULATION_SOURCES}
     src/inventory/stock.cpp
 )
 
@@ -26,4 +31,8 @@ if(BUILD_TESTING)
     add_executable(ants_domain_tests test/ants_test.cpp ${ANTS_DOMAIN_SOURCES})
     target_include_directories(ants_domain_tests PRIVATE include)
     add_test(NAME ants_domain_tests COMMAND ants_domain_tests)
+
+    add_executable(terrain_tests test/terrain_test.cpp ${ANTS_SIMULATION_SOURCES})
+    target_include_directories(terrain_tests PRIVATE include)
+    add_test(NAME terrain_tests COMMAND terrain_tests)
 endif()

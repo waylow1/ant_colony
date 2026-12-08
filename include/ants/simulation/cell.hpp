@@ -3,17 +3,19 @@
 
 class Cell {
 public:
-  Cell(int x, int y, CellType type)
-      : x(x), y(y), type(type), food(0), pheromones(0.0), explored(false),
-        antCount(0) {}
+  CellType type() const { return type_; }
+  void setType(CellType type) { type_ = type; }
+
+  int food() const { return food_; }
+  double pheromones() const { return pheromones_; }
+  bool explored() const { return explored_; }
+  int antCount() const { return antCount_; }
 
 private:
-  int x;
-  int y;
-  CellType type;
-  int food;
-  double pheromones;
-  bool explored;
-  int antCount;
-  // à voir si on met pas une liste de ant ici
+  CellType type_ = CellType::EMPTY;
+  int food_ = 0;
+  double pheromones_ = 0.0;
+  bool explored_ = false;
+  int antCount_ = 0;
+  // TODO: decide whether a cell should hold the list of its ants.
 };

@@ -1,20 +1,25 @@
 #pragma once
-#include "cell.hpp"
+#include "ants/simulation/cell.hpp"
+#include "ants/simulation/parameters.hpp"
+#include "ants/simulation/position.hpp"
 
-#define DEFAULT_TERRAIN_WIDTH 211
-#define DEFAULT_TERRAIN_HEIGHT 201
+#include <vector>
 
 class Terrain {
+public:
+  Terrain(const TerrainParameters &parameters = TerrainParameters());
+
+  int width() const { return width_; }
+  int height() const { return height_; }
+  Position center() const;
+
+  bool inBounds(Position position) const;
+  Cell &cell(Position position);
+
+  void evaporateAndDiffusePheromones();
 
 private:
-  int width;
-  int height;
-  Cell **cells;
-
-public:
-  Terrain(int w = DEFAULT_TERRAIN_WIDTH, int h = DEFAULT_TERRAIN_HEIGHT);
-  ~Terrain();
-  void generate();
-  void evaporateAndDiffusePheromones();
-  Cell *getCell(int x, int y);
+  int width_;
+  int height_;
+  std::vector<std::vector<Cell>> cells_; // cells_[y][x]
 };
