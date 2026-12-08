@@ -12,15 +12,20 @@ public:
   Queen();
   Queen(int lifeSpan, int age);
   void act() override;
-  std::unique_ptr<Ant> spawn();
-  std::vector<std::unique_ptr<Ant>> giveBirth();
+  [[nodiscard]] auto spawn() -> std::unique_ptr<Ant>;
+  [[nodiscard]] auto giveBirth() -> std::vector<std::unique_ptr<Ant>>;
   void setAttacked() noexcept { attacked_ = true; }
-  bool birthBlocked() const noexcept { return birthBlocked_; }
+  [[nodiscard]] auto birthBlocked() const noexcept -> bool {
+    return birthBlocked_;
+  }
 
 protected:
-  double foodConsumption() const noexcept override { return 0.01; }
+  [[nodiscard]] auto foodConsumption() const noexcept -> double override {
+    return foodConsumptionRate;
+  }
 
 private:
+  static constexpr double foodConsumptionRate = 0.01;
   bool attacked_ = false;
   bool birthBlocked_ = false;
   bool firstBirth_ = true;

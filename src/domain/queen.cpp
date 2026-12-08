@@ -8,6 +8,11 @@
 #include <stdexcept>
 using namespace std;
 
+namespace {
+constexpr int workerSpawnThreshold = 80;
+constexpr int soldierSpawnThreshold = 95;
+}
+
 Queen::Queen() : Ant(defaultLifeSpan) {}
 
 Queen::Queen(int lifeSpan, int age) : Ant(lifeSpan, age) {}
@@ -19,7 +24,7 @@ void Queen::act() {
   advanceDay();
 }
 
-unique_ptr<Ant> Queen::spawn() {
+auto Queen::spawn() -> unique_ptr<Ant> {
   requireAlive();
   if (birthBlocked_) {
     throw logic_error("Queen cannot give birth after an attack");
@@ -29,16 +34,16 @@ unique_ptr<Ant> Queen::spawn() {
     return make_unique<Scout>(position());
   }
   const int choice = rand() % 100;
-  if (choice < 80) {
+  if (choice < workerSpawnThreshold) {
     return make_unique<Worker>(position());
   }
-  if (choice < 95) {
+  if (choice < soldierSpawnThreshold) {
     return make_unique<Soldier>(position());
   }
   return make_unique<Scout>(position());
 }
 
-vector<unique_ptr<Ant>> Queen::giveBirth() {
+auto Queen::giveBirth() -> vector<unique_ptr<Ant>> {
   requireAlive();
   if (birthBlocked_) {
     throw logic_error("Queen cannot give birth after an attack");

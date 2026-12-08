@@ -17,7 +17,6 @@ add_executable(ants_colony
     src/app/main.cpp
     ${ANTS_DOMAIN_SOURCES}
     src/inventory/stock.cpp
-    src/simulation/board.cpp
 )
 
 target_include_directories(ants_colony PRIVATE include)

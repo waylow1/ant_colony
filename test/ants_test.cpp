@@ -33,7 +33,7 @@ void testQueen() {
   check(queen.birthBlocked(), "Attack did not block birth");
   bool threw = false;
   try {
-    queen.giveBirth();
+    static_cast<void>(queen.giveBirth());
   } catch (const std::logic_error &) {
     threw = true;
   }
