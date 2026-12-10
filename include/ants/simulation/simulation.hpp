@@ -21,7 +21,7 @@ public:
   const std::vector<std::unique_ptr<Ant>> &ants() const { return ants_; }
 
 private:
-  void moveScouts();
+  void moveAnts();
   void finishDay();
   std::unique_ptr<Ant> createAnt();
 

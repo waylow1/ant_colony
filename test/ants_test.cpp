@@ -121,6 +121,32 @@ void testWorkers() {
   check(scout.position() == Position{1, 1}, "Scout movement");
 }
 
+void testWorkerReturnPath() {
+  Worker worker({0, 0});
+  worker.search({1, 0});
+  worker.search({2, 0});
+  worker.search({1, 0});
+  worker.search({1, 1});
+  check(worker.previousPosition() == Position{1, 0}, "Wrong return step");
+  worker.returnStep();
+  check(worker.position() == Position{1, 0}, "Worker did not return");
+  worker.returnStep();
+  check(worker.position() == Position{0, 0}, "Worker did not return to start");
+  bool threw = false;
+  try {
+    worker.returnStep();
+  } catch (const std::logic_error &) {
+    threw = true;
+  }
+  check(threw, "Worker returned without a path");
+
+  int food = 1;
+  worker.takeFood(food);
+  worker.die();
+  check(worker.dropFood() == 1 && worker.carriedFood() == 0,
+        "Dead worker did not drop carried food");
+}
+
 void testSoldierAndSlaver() {
   Soldier soldier;
   SlaveMaster slaver({1, 0});
@@ -219,6 +245,7 @@ int main() {
   try {
     testQueen();
     testWorkers();
+    testWorkerReturnPath();
     testSoldierAndSlaver();
     testLifespanAndFood();
     testInjectedBehaviors();

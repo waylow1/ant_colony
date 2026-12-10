@@ -32,6 +32,15 @@ public:
   mutable int calls = 0;
 };
 
+class TargetedEating : public EatingBehavior {
+public:
+  bool eat(double &, double, int &) const override {
+    return !killWorker || ++calls != 3;
+  }
+  bool killWorker = false;
+  mutable int calls = 0;
+};
+
 void check(bool value, const char *message) {
   if (!value) {
     throw std::runtime_error(message);
@@ -136,6 +145,121 @@ void testScoutCanMoveInAllEightDirections() {
     check(simulation.terrain().cell(open).explored(),
           "Scout did not explore the neighboring cell");
   }
+}
+
+void testWorkerCollectsAndReturnsFood() {
+  std::srand(42);
+  Terrain terrain(TerrainParameters{3, 3});
+  const Position center{1, 1};
+  const Position foodPosition{2, 1};
+  for (int y = 0; y < 3; ++y) {
+    for (int x = 0; x < 3; ++x) {
+      if (Position{x, y} != center && Position{x, y} != foodPosition) {
+        terrain.cell({x, y}).setType(CellType::OBSTACLE);
+      }
+    }
+  }
+  terrain.cell(foodPosition).setFood(1);
+  terrain.cell(foodPosition).setExplored();
+  Simulation simulation(std::move(terrain));
+
+  for (int hour = 0; hour < 24; ++hour) {
+    simulation.playTurn();
+  }
+  for (int day = 0; day < 16; ++day) {
+    simulation.notifyQueenAttacked();
+    for (int hour = 0; hour < 24; ++hour) {
+      simulation.playTurn();
+    }
+  }
+
+  check(simulation.ants().size() == 2, "Unexpected number of ants");
+  auto *worker = dynamic_cast<Worker *>(simulation.ants()[1].get());
+  check(worker != nullptr && dynamic_cast<Scout *>(worker) == nullptr,
+        "Expected an ordinary worker");
+  check(worker->major() && worker->position() == center,
+        "Worker moved before maturity");
+
+  const double stockBefore = simulation.foodStock();
+  simulation.playTurn();
+  check(worker->position() == foodPosition && worker->carriedFood() == 1,
+        "Worker did not collect food");
+  check(simulation.terrain().cell(foodPosition).food() == 0 &&
+            simulation.terrain().cell(foodPosition).type() == CellType::EMPTY,
+        "Depleted food cell was not cleared");
+  check(simulation.foodStock() == stockBefore, "Food returned too early");
+
+  simulation.playTurn();
+  check(worker->position() == center && worker->carriedFood() == 0,
+        "Worker did not return to the colony");
+  check(std::abs(simulation.foodStock() - (stockBefore + 1)) < 1e-9,
+        "Collected food was not added to the colony stock");
+}
+
+void testWorkersStayOnExploredCells() {
+  std::srand(42);
+  Simulation simulation(Terrain(TerrainParameters{11, 11}));
+  bool workerMoved = false;
+  for (int hour = 0; hour < 24 * 30 && !simulation.finished(); ++hour) {
+    simulation.playTurn();
+    for (const auto &ant : simulation.ants()) {
+      auto *worker = dynamic_cast<const Worker *>(ant.get());
+      if (worker != nullptr && dynamic_cast<const Scout *>(worker) == nullptr) {
+        workerMoved = workerMoved || !worker->memory().empty();
+        check(simulation.terrain().cell(worker->position()).explored(),
+              "Worker entered an unexplored cell");
+        check(simulation.terrain().cell(worker->position()).type() !=
+                  CellType::OBSTACLE,
+              "Worker entered an obstacle");
+      }
+    }
+  }
+  check(workerMoved, "No worker moved during the test");
+}
+
+void testDeadWorkerDropsFood() {
+  std::srand(42);
+  Terrain terrain(TerrainParameters{7, 3});
+  for (int y = 0; y < 3; ++y) {
+    for (int x = 0; x < 7; ++x) {
+      if (y != 1 || x < 3) {
+        terrain.cell({x, y}).setType(CellType::OBSTACLE);
+      } else {
+        terrain.cell({x, y}).setExplored();
+      }
+    }
+  }
+  terrain.cell({6, 1}).setFood(1000);
+  auto eating = std::make_shared<TargetedEating>();
+  auto moving = std::make_shared<CountingMoving>();
+  Simulation simulation(std::move(terrain), AntBehaviors{eating, moving});
+  for (int hour = 0; hour < 24; ++hour) {
+    simulation.playTurn();
+  }
+  bool checked = false;
+  for (int hour = 24; hour < 24 * 300 && !checked; ++hour) {
+    if (hour % 24 == 0) {
+      simulation.notifyQueenAttacked();
+    }
+    if (hour % 24 == 23 && simulation.ants().size() == 2) {
+      auto *worker = dynamic_cast<Worker *>(simulation.ants()[1].get());
+      check(worker != nullptr && dynamic_cast<Scout *>(worker) == nullptr,
+            "Expected an ordinary worker");
+      if (worker->carriedFood() == 1 && worker->position() == Position{6, 1}) {
+        const Position dropPosition = worker->previousPosition();
+        const int previousFood = simulation.terrain().cell(dropPosition).food();
+        eating->killWorker = true;
+        simulation.playTurn();
+        check(simulation.ants().size() == 1, "Dead worker was not removed");
+        check(simulation.terrain().cell(dropPosition).food() == previousFood + 1,
+              "Dead worker's food was not left on the terrain");
+        checked = true;
+        continue;
+      }
+    }
+    simulation.playTurn();
+  }
+  check(checked, "Worker never carried food at the end of a day");
 }
 
 void testAttackBlocksLayingButNotExistingLarvae() {
@@ -268,6 +392,9 @@ int main() {
     testFirstDays();
     testScoutsCannotCrossObstacles();
     testScoutCanMoveInAllEightDirections();
+    testWorkerCollectsAndReturnsFood();
+    testWorkersStayOnExploredCells();
+    testDeadWorkerDropsFood();
     testAttackBlocksLayingButNotExistingLarvae();
     testQueenDeathStopsLayingAndHatching();
     testQueenDeathStopsSimulation();

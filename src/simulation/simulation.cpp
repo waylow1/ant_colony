@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdlib>
+#include <limits>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -23,7 +24,7 @@ void Simulation::playTurn() {
     throw std::logic_error("The simulation has already finished");
   }
 
-  moveScouts();
+  moveAnts();
   ++hours_;
   if (hours_ % Constants::hoursPerDay == 0) {
     finishDay();
@@ -37,7 +38,7 @@ void Simulation::notifyQueenAttacked() {
   queen_.setAttacked();
 }
 
-void Simulation::moveScouts() {
+void Simulation::moveAnts() {
   const std::array<Position, 8> directions = {
       Position{1, 0},  Position{-1, 0}, Position{0, 1},  Position{0, -1},
       Position{1, 1},  Position{1, -1}, Position{-1, 1}, Position{-1, -1}};
@@ -48,34 +49,91 @@ void Simulation::moveScouts() {
     ++occupancy[ant->position().y][ant->position().x];
   }
 
+  const auto canEnter = [&](Position destination) {
+    if (!terrain_.inBounds(destination)) {
+      return false;
+    }
+    const CellType type = terrain_.cell(destination).type();
+    const int capacity = type == CellType::COLONY
+                             ? Constants::colonyCellCapacity
+                             : Constants::cellCapacity;
+    return type != CellType::OBSTACLE &&
+           occupancy[destination.y][destination.x] < capacity;
+  };
+  const auto randomDestination = [&](Position position, bool exploredOnly,
+                                     std::vector<Position> &destinations) {
+    for (Position direction : directions) {
+      const Position destination{position.x + direction.x,
+                                 position.y + direction.y};
+      if (canEnter(destination) &&
+          (!exploredOnly || terrain_.cell(destination).explored())) {
+        destinations.push_back(destination);
+      }
+    }
+  };
+
   for (const auto &ant : ants_) {
     auto *scout = dynamic_cast<Scout *>(ant.get());
     if (scout == nullptr || !scout->major()) {
       continue;
     }
-
     std::vector<Position> destinations;
-    for (Position direction : directions) {
-      const Position destination{scout->position().x + direction.x,
-                                 scout->position().y + direction.y};
-      if (!terrain_.inBounds(destination)) {
-        continue;
-      }
-      const CellType type = terrain_.cell(destination).type();
-      const int capacity = type == CellType::COLONY
-                               ? Constants::colonyCellCapacity
-                               : Constants::cellCapacity;
-      if (type != CellType::OBSTACLE &&
-          occupancy[destination.y][destination.x] < capacity) {
-        destinations.push_back(destination);
-      }
-    }
+    randomDestination(scout->position(), false, destinations);
     if (!destinations.empty()) {
       const Position destination = destinations[std::rand() % destinations.size()];
       --occupancy[scout->position().y][scout->position().x];
       scout->explore(destination);
       ++occupancy[destination.y][destination.x];
       terrain_.cell(destination).setExplored();
+    }
+  }
+
+  for (const auto &ant : ants_) {
+    auto *worker = dynamic_cast<Worker *>(ant.get());
+    if (worker == nullptr || dynamic_cast<Scout *>(ant.get()) != nullptr ||
+        !worker->major()) {
+      continue;
+    }
+
+    if (worker->carriedFood() != 0) {
+      const Position destination = worker->previousPosition();
+      if (canEnter(destination)) {
+        --occupancy[worker->position().y][worker->position().x];
+        worker->returnStep();
+        ++occupancy[destination.y][destination.x];
+        if (destination == terrain_.center()) {
+          worker->bringBackFood(foodStock_);
+          worker->resetPath();
+        }
+      }
+      continue;
+    }
+
+    Cell &current = terrain_.cell(worker->position());
+    if (current.food() > 0) {
+      int food = current.food();
+      worker->takeFood(food);
+      current.setFood(food);
+      continue;
+    }
+
+    std::vector<Position> destinations;
+    randomDestination(worker->position(), true, destinations);
+    if (destinations.empty()) {
+      continue;
+    }
+    const Position destination = destinations[std::rand() % destinations.size()];
+    --occupancy[worker->position().y][worker->position().x];
+    worker->search(destination);
+    ++occupancy[destination.y][destination.x];
+    if (destination == terrain_.center()) {
+      worker->resetPath();
+    }
+    Cell &cell = terrain_.cell(destination);
+    if (cell.food() > 0) {
+      int food = cell.food();
+      worker->takeFood(food);
+      cell.setFood(food);
     }
   }
 }
@@ -94,6 +152,17 @@ void Simulation::finishDay() {
     ant->eat(foodStock_);
     if (ant->alive()) {
       ant->act();
+    }
+    if (!ant->alive()) {
+      auto *worker = dynamic_cast<Worker *>(ant.get());
+      if (worker != nullptr && worker->carriedFood() > 0) {
+        Cell &cell = terrain_.cell(worker->position());
+        if ((cell.type() != CellType::EMPTY && cell.type() != CellType::FOOD) ||
+            cell.food() > std::numeric_limits<int>::max() - worker->carriedFood()) {
+          throw std::logic_error("Cannot drop food on this cell");
+        }
+        cell.setFood(cell.food() + worker->dropFood());
+      }
     }
   }
   ants_.erase(std::remove_if(ants_.begin(), ants_.end(),
