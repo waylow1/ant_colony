@@ -17,15 +17,16 @@ classDiagram
     }
 
     class Display {
-        +display()
+        +render(terrain, output)
     }
 
     class Terrain {
         -int width
         -int height
         -Cell cells
-        +generate()
+        +generate(random)
         +evaporateAndDiffusePheromones()
+        +cell(position)
     }
 
     class Cell {
@@ -34,6 +35,7 @@ classDiagram
         -double pheromones
         -bool explored
         -int antCount
+        +setFood(int)
     }
 
     class CellType {
@@ -99,6 +101,7 @@ classDiagram
     Simulation *-- "0..*" Ant
     Simulation --> Parameters
     Simulation --> Display
+    Display --> Terrain : renders
     Terrain *-- "*" Cell
     Cell --> CellType
     Colony --> "*" Cell

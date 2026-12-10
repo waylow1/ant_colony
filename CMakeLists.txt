@@ -15,6 +15,7 @@ set(ANTS_DOMAIN_SOURCES
 
 set(ANTS_SIMULATION_SOURCES
     src/simulation/terrain.cpp
+    src/simulation/display.cpp
 )
 
 add_executable(ants_colony
