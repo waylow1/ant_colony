@@ -23,5 +23,5 @@ int Queen::layLarvae() {
     return 0;
   }
   laidToday_ = true;
-  return 2;
+  return Constants::larvaePerDay;
 }

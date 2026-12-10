@@ -5,7 +5,7 @@
 #include <utility>
 
 SlaveMaster::SlaveMaster(Position position, AntBehaviors behaviors)
-    : Ant(365, 0, position, std::move(behaviors)) {}
+    : Ant(Constants::antLifeDays, 0, position, std::move(behaviors)) {}
 
 void SlaveMaster::act() { advanceDay(); }
 
@@ -14,7 +14,7 @@ void SlaveMaster::stealLarvae(int &availableLarvae) {
   if (availableLarvae < 0) {
     throw std::invalid_argument("Invalid larvae count");
   }
-  const int stolen = std::min(2 - larvae_, availableLarvae);
+  const int stolen = std::min(Constants::maxStolenLarvae - larvae_, availableLarvae);
   larvae_ += stolen;
   availableLarvae -= stolen;
 }

@@ -4,7 +4,7 @@
 
 class Queen : public Ant {
 public:
-  static constexpr int defaultLifeSpan = 3650;
+  static constexpr int defaultLifeSpan = Constants::queenLifeDays;
 
   Queen();
   Queen(int lifeSpan, int age);
@@ -18,11 +18,10 @@ public:
 
 protected:
   [[nodiscard]] auto foodConsumption() const noexcept -> double override {
-    return foodConsumptionRate;
+    return Constants::queenDailyFood;
   }
 
 private:
-  static constexpr double foodConsumptionRate = 0.01;
   bool attacked_ = false;
   bool birthBlocked_ = false;
   bool laidToday_ = false;

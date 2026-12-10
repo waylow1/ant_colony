@@ -7,7 +7,7 @@ public:
   explicit Worker(Position position = {},
                   AntBehaviors behaviors = defaultAntBehaviors());
   void act() override;
-  virtual bool major() const noexcept { return age() >= 15; }
+  virtual bool major() const noexcept { return age() >= Constants::workerMaturityDays; }
   int carriedFood() const noexcept { return carriedFood_; }
   int pheromoneReserve() const noexcept { return pheromoneReserve_; }
   void takeFood(int &availableFood);
@@ -16,5 +16,5 @@ public:
 
 private:
   int carriedFood_ = 0;
-  int pheromoneReserve_ = 100;
+  int pheromoneReserve_ = Constants::workerPheromoneReserve;
 };

@@ -6,7 +6,7 @@
 using namespace std;
 
 Worker::Worker(Position position, AntBehaviors behaviors)
-    : Ant(365, 0, position, std::move(behaviors)) {}
+    : Ant(Constants::antLifeDays, 0, position, std::move(behaviors)) {}
 
 void Worker::act() { advanceDay(); }
 
@@ -30,7 +30,7 @@ void Worker::bringBackFood(double &foodStock) {
   }
   foodStock += carriedFood_;
   carriedFood_ = 0;
-  pheromoneReserve_ = 100;
+  pheromoneReserve_ = Constants::workerPheromoneReserve;
 }
 
 double Worker::dropPheromone() {
@@ -38,5 +38,6 @@ double Worker::dropPheromone() {
   if (pheromoneReserve_ == 0) {
     return 0.0;
   }
-  return pheromoneReserve_-- / 100.0;
+  return static_cast<double>(pheromoneReserve_--) /
+         Constants::workerPheromoneReserve;
 }

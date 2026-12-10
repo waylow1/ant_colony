@@ -6,6 +6,6 @@ public:
   explicit Scout(Position position = {},
                  AntBehaviors behaviors = defaultAntBehaviors());
   void act() override;
-  bool major() const noexcept override { return age() >= 2; }
+  bool major() const noexcept override { return age() >= Constants::scoutMaturityDays; }
   void explore(Position destination);
 };

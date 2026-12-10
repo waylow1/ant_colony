@@ -83,13 +83,22 @@ void testWorkers() {
   int available = 2;
   worker.takeFood(available);
   check(available == 1 && worker.carriedFood() == 1, "Taking food");
-  check(worker.dropPheromone() == 1.0 && worker.dropPheromone() == 0.99,
+  check(worker.pheromoneReserve() == 500, "Initial pheromone reserve");
+  check(worker.dropPheromone() == 1.0 && worker.dropPheromone() == 0.998,
         "Pheromone reserve");
   double stock = 0;
   worker.bringBackFood(stock);
   check(stock == 1 && worker.carriedFood() == 0 &&
-            worker.pheromoneReserve() == 100,
+            worker.pheromoneReserve() == 500,
         "Returning food");
+  double previousDose = 2.0;
+  for (int i = 0; i < 500; ++i) {
+    const double dose = worker.dropPheromone();
+    check(dose > 0 && dose < previousDose, "Pheromone dose did not decrease");
+    previousDose = dose;
+  }
+  check(worker.dropPheromone() == 0 && worker.pheromoneReserve() == 0,
+        "Pheromone reserve did not run out");
   worker.takeFood(available);
   for (double invalid : {-1.0, std::numeric_limits<double>::infinity(),
                          std::numeric_limits<double>::quiet_NaN()}) {

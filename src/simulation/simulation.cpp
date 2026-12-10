@@ -25,7 +25,7 @@ void Simulation::playTurn() {
 
   moveScouts();
   ++hours_;
-  if (hours_ % 24 == 0) {
+  if (hours_ % Constants::hoursPerDay == 0) {
     finishDay();
   }
 }
@@ -62,7 +62,9 @@ void Simulation::moveScouts() {
         continue;
       }
       const CellType type = terrain_.cell(destination).type();
-      const int capacity = type == CellType::COLONY ? 100 : 12;
+      const int capacity = type == CellType::COLONY
+                               ? Constants::colonyCellCapacity
+                               : Constants::cellCapacity;
       if (type != CellType::OBSTACLE &&
           occupancy[destination.y][destination.x] < capacity) {
         destinations.push_back(destination);
@@ -114,11 +116,11 @@ std::unique_ptr<Ant> Simulation::createAnt() {
     return ant;
   }
 
-  const int draw = std::rand() % 100;
-  if (draw < 80) {
+  const int draw = std::rand() % Constants::percent;
+  if (draw < Constants::workerBirthPercent) {
     return std::make_unique<Worker>(position, behaviors_);
   }
-  if (draw < 95) {
+  if (draw < Constants::workerBirthPercent + Constants::soldierBirthPercent) {
     return std::make_unique<Soldier>(position, behaviors_);
   }
   return std::make_unique<Scout>(position, behaviors_);

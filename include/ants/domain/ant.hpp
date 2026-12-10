@@ -1,12 +1,13 @@
 #pragma once
 
+#include "ants/constants.hpp"
 #include "ants/domain/behaviors/ant_behaviors.hpp"
 
 #include <vector>
 
 class Ant {
 public:
-  explicit Ant(int lifeSpan = 365, int age = 0, Position position = {},
+  explicit Ant(int lifeSpan = Constants::antLifeDays, int age = 0, Position position = {},
                AntBehaviors behaviors = defaultAntBehaviors());
   virtual ~Ant() = default;
 
@@ -24,7 +25,7 @@ public:
 protected:
   void advanceDay();
   void requireAlive() const;
-  virtual double foodConsumption() const noexcept { return 0.001; }
+  virtual double foodConsumption() const noexcept { return Constants::antDailyFood; }
   int daysWithoutFood() const noexcept { return daysWithoutFood_; }
 
 private:

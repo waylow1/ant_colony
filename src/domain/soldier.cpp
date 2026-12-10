@@ -4,7 +4,7 @@
 #include <utility>
 
 Soldier::Soldier(Position position, AntBehaviors behaviors)
-    : Ant(365, 0, position, std::move(behaviors)) {}
+    : Ant(Constants::antLifeDays, 0, position, std::move(behaviors)) {}
 
 void Soldier::act() {
   advanceDay();

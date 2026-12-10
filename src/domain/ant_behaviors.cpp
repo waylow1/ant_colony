@@ -1,4 +1,5 @@
 #include "ants/domain/behaviors/standard_behaviors.hpp"
+#include "ants/constants.hpp"
 
 bool StandardEatingBehavior::eat(double &foodStock, double amount,
                                  int &daysWithoutFood) const {
@@ -17,7 +18,7 @@ bool SlaveEatingBehavior::eat(double &foodStock, double amount,
     daysWithoutFood = 0;
     return true;
   }
-  return ++daysWithoutFood < 10;
+  return ++daysWithoutFood < Constants::slaveDaysWithoutFood;
 }
 
 void RememberingMovingBehavior::move(Position &position,

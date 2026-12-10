@@ -8,14 +8,12 @@
 #include <vector>
 
 namespace {
-constexpr double obstacleCoverage = 0.30;
-constexpr double smallFoodCoverage = 0.0002;
-constexpr int largeFoodPerCell = 20000;
-
 const std::array<Position, 4> directions = {
     Position{1, 0}, Position{-1, 0}, Position{0, 1}, Position{0, -1}};
 
 bool placeLargeFoodCluster(Terrain &terrain, bool nearTop) {
+  static_assert(Constants::largeFoodCells == 5,
+                "The large food cluster shape requires five cells");
   const int band = std::max(2, terrain.height() / 10);
 
   for (int attempt = 0; attempt < 512; ++attempt) {
@@ -23,7 +21,7 @@ bool placeLargeFoodCluster(Terrain &terrain, bool nearTop) {
     const int depth = std::rand() % (band - 1);
     const int y = nearTop ? depth : terrain.height() - 1 - depth;
     const int verticalDirection = nearTop ? 1 : -1;
-    const std::array<Position, 5> cluster = {
+    const std::array<Position, Constants::largeFoodCells> cluster = {
         Position{x, y},
         Position{x + 1, y},
         Position{x, y + verticalDirection},
@@ -39,7 +37,7 @@ bool placeLargeFoodCluster(Terrain &terrain, bool nearTop) {
     }
 
     for (Position position : cluster) {
-      terrain.cell(position).setFood(largeFoodPerCell);
+      terrain.cell(position).setFood(Constants::largeFoodPerCell);
     }
     return true;
   }
@@ -108,14 +106,14 @@ bool hasNearbyFood(const Terrain &terrain, Position position) {
 }
 
 void placeObstacles(Terrain &terrain, int area) {
-  const int target = static_cast<int>(std::lround(area * obstacleCoverage));
-  const std::array<int, 6> thresholds = {50, 80, 90, 95, 99, 100};
+  const int target =
+      static_cast<int>(std::lround(area * Constants::obstacleCoverage));
   int placed = 0;
 
   while (placed < target) {
-    const int draw = std::rand() % 100;
+    const int draw = std::rand() % Constants::percent;
     int size = 1;
-    while (draw >= thresholds[size - 1]) {
+    while (draw >= Constants::obstacleSizeThresholds[size - 1]) {
       ++size;
     }
     size = std::min(size, target - placed);
@@ -128,7 +126,8 @@ void placeObstacles(Terrain &terrain, int area) {
 }
 
 void placeSmallFoodStocks(Terrain &terrain, int area) {
-  const int target = static_cast<int>(std::lround(area * smallFoodCoverage));
+  const int target =
+      static_cast<int>(std::lround(area * Constants::smallFoodCoverage));
   std::vector<Position> candidates;
   candidates.reserve(area);
   for (int y = 0; y < terrain.height(); ++y) {
@@ -150,7 +149,7 @@ void placeSmallFoodStocks(Terrain &terrain, int area) {
       break;
     }
     if (!hasNearbyFood(terrain, position)) {
-      terrain.cell(position).setFood(10);
+      terrain.cell(position).setFood(Constants::smallFoodStock);
       ++placed;
     }
   }

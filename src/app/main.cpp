@@ -52,7 +52,7 @@ int main(int argc, char *argv[]) {
     TerrainParameters parameters;
     std::uint32_t seed = 0;
     bool seedProvided = false;
-    int hours = 30 * 24;
+    int hours = 30 * Constants::hoursPerDay;
 
     for (int index = 1; index < argc; ++index) {
       const std::string option = argv[index];
@@ -107,14 +107,15 @@ int main(int argc, char *argv[]) {
                  "R reine | E éclaireuse | O ouvrière | S soldat | X esclavagiste"
                  " | * types mélangés\n"
                  "Un symbole peut représenter plusieurs cases ou fourmis.\n";
-    std::cout << "Début : 1 reine | nourriture : 2\n";
+    std::cout << "Début : 1 reine | nourriture : "
+              << simulation.foodStock() << '\n';
     Display{}.render(simulation.terrain(), std::cout, 76, 32,
                      {{simulation.queen().position(), 'R'}});
 
     while (simulation.hours() < hours && !simulation.finished()) {
       simulation.playTurn();
-      if (simulation.hours() % 24 == 0) {
-        std::cout << "Jour " << simulation.hours() / 24
+      if (simulation.hours() % Constants::hoursPerDay == 0) {
+        std::cout << "Jour " << simulation.hours() / Constants::hoursPerDay
                   << " | fourmis : "
                   << simulation.ants().size() + (simulation.queen().alive() ? 1 : 0)
                   << " | larves : " << simulation.larvae()

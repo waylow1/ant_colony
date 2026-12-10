@@ -1,9 +1,14 @@
 #pragma once
+#include "ants/constants.hpp"
 #include "ants/simulation/cell.hpp"
-#include "ants/simulation/parameters.hpp"
 #include "ants/simulation/position.hpp"
 
 #include <vector>
+
+struct TerrainParameters {
+  int width = Constants::terrainWidth;
+  int height = Constants::terrainHeight;
+};
 
 class Terrain {
 public:

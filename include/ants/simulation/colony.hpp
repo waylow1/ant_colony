@@ -1,4 +1,5 @@
 #pragma once
+#include "ants/constants.hpp"
 #include "ants/simulation/cell.hpp"
 #include <list>
 
@@ -11,6 +12,6 @@ public:
 private:
   int x;
   int y;
-  double foodStock = 2;
+  double foodStock = Constants::initialFoodStock;
   list<Cell> cells;
 };

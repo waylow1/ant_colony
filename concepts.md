@@ -2,42 +2,42 @@
 
 | Concept | Mis en œuvre |
 |---|:---:|
-| Surcharge des fonctions | - [ ] |
-| Entrées / Sorties | - [ ] |
-| Références | - [ ] |
-| Constance | - [ ] |
-| Opérateur de résolution de portée | - [ ] |
-| Espaces de noms | - [ ] |
-| Fichiers d’en-têtes et espaces de noms | - [ ] |
-| Portée | - [ ] |
-| Gestion mémoire : Allocation | - [ ] |
-| Gestion mémoire : Libération | - [ ] |
-| Classes et objets | - [ ] |
-| Membres & partage | - [ ] |
-| Accès aux Membres & Portée | - [ ] |
-| Membres & Protection | - [ ] |
-| Fonction membre : accès & pointeur this | - [ ] |
+| Surcharge des fonctions | - [x] |
+| Entrées / Sorties | - [x] |
+| Références | - [x] |
+| Constance | - [x] |
+| Opérateur de résolution de portée | - [x] |
+| Espaces de noms | - [x] |
+| Fichiers d’en-têtes et espaces de noms | - [x] |
+| Portée | - [x] |
+| Gestion mémoire : Allocation | - [x] |
+| Gestion mémoire : Libération | - [x] |
+| Classes et objets | - [x] |
+| Membres & partage | - [x] |
+| Accès aux Membres & Portée | - [x] |
+| Membres & Protection | - [x] |
+| Fonction membre : accès & pointeur this | - [x] |
 | Membres amis : friend | - [ ] |
-| Constructeur | - [ ] |
-| Destructeur | - [ ] |
-| Surcharge d’opérateurs | - [ ] |
+| Constructeur | - [x] |
+| Destructeur | - [x] |
+| Surcharge d’opérateurs | - [x] |
 | Conversion utilisateur | - [ ] |
 | Fonctions amies versus fonctions membres | - [ ] |
-| Fonctions inline | - [ ] |
-| Constructeur, initialisation, affectation | - [ ] |
+| Fonctions inline | - [x] |
+| Constructeur, initialisation, affectation | - [x] |
 | Constructeur, initialisation, affectation et allocation dynamique | - [ ] |
-| Classes dérivées – Héritage simple | - [ ] |
-| Héritage et constructeur | - [ ] |
-| Conversion classes de base &lt;-&gt; classes dérivées | - [ ] |
-| Dérivation et protection | - [ ] |
-| Vers le polymorphisme | - [ ] |
-| Liaison retardée, fonctions virtuelles | - [ ] |
-| Classes abstraites et fonctions virtuelles pures | - [ ] |
-| Type des objets et conversion explicite | - [ ] |
+| Classes dérivées – Héritage simple | - [x] |
+| Héritage et constructeur | - [x] |
+| Conversion classes de base &lt;-&gt; classes dérivées | - [x] |
+| Dérivation et protection | - [x] |
+| Vers le polymorphisme | - [x] |
+| Liaison retardée, fonctions virtuelles | - [x] |
+| Classes abstraites et fonctions virtuelles pures | - [x] |
+| Type des objets et conversion explicite | - [x] |
 | Héritage multiple | - [ ] |
 | Généricité : Patrons de fonction | - [ ] |
 | Généricité : Patrons de classe | - [ ] |
 | Flots, Entrées / Sorties, Fichiers | - [ ] |
-| La Standard Template Library (STL) | - [ ] |
-| Programmation défensive – Assertions | - [ ] |
-| Programmation défensive – Exceptions | - [ ] |
+| La Standard Template Library (STL) | - [x] |
+| Programmation défensive – Assertions | - [x] |
+| Programmation défensive – Exceptions | - [x] |

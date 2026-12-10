@@ -31,6 +31,6 @@ private:
   std::vector<std::unique_ptr<Ant>> ants_;
   int larvae_ = 0;
   bool firstAnt_ = true;
-  double foodStock_ = 2.0;
+  double foodStock_ = Constants::initialFoodStock;
   int hours_ = 0;
 };
