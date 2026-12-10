@@ -22,7 +22,7 @@ char symbol(CellType type) {
 }
 
 void Display::render(const Terrain &terrain, std::ostream &output, int maxWidth,
-                     int maxHeight) const {
+                     int maxHeight, const std::vector<DisplayAnt> &ants) const {
   if (maxWidth <= 0 || maxHeight <= 0) {
     throw std::invalid_argument("Display dimensions must be positive");
   }
@@ -31,8 +31,28 @@ void Display::render(const Terrain &terrain, std::ostream &output, int maxWidth,
   const int rows = std::min(terrain.height(), maxHeight);
   output << "Terrain " << terrain.width() << 'x' << terrain.height()
          << " (aperçu " << columns << 'x' << rows << ")\n";
-  output << "Légende : C colonie | $ nourriture | # obstacle | . case libre\n";
   output << " +" << std::string(columns, '-') << "+\n";
+
+  std::vector<std::vector<char>> antSymbols(
+      rows, std::vector<char>(columns, '\0'));
+  for (const DisplayAnt &ant : ants) {
+    const Position position = ant.position;
+    if (!terrain.inBounds(position)) {
+      throw std::out_of_range("Ant is outside the terrain");
+    }
+    if (ant.symbol != 'R' && ant.symbol != 'E' && ant.symbol != 'O' &&
+        ant.symbol != 'S' && ant.symbol != 'X') {
+      throw std::invalid_argument("Unknown ant display symbol");
+    }
+    const int displayX = ((position.x + 1) * columns - 1) / terrain.width();
+    const int displayY = ((position.y + 1) * rows - 1) / terrain.height();
+    char &current = antSymbols[displayY][displayX];
+    if (current == '\0') {
+      current = ant.symbol;
+    } else if (current != ant.symbol) {
+      current = '*';
+    }
+  }
 
   for (int displayY = 0; displayY < rows; ++displayY) {
     const int startY = displayY * terrain.height() / rows;
@@ -72,7 +92,11 @@ void Display::render(const Terrain &terrain, std::ostream &output, int maxWidth,
       } else if (obstacleCells >= emptyCells) {
         selected = CellType::OBSTACLE;
       }
-      output << symbol(selected);
+      if (antSymbols[displayY][displayX] != '\0') {
+        output << (containsColony ? '@' : antSymbols[displayY][displayX]);
+      } else {
+        output << symbol(selected);
+      }
     }
     output << "|\n";
   }

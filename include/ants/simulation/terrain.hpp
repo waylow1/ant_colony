@@ -3,7 +3,6 @@
 #include "ants/simulation/parameters.hpp"
 #include "ants/simulation/position.hpp"
 
-#include <random>
 #include <vector>
 
 class Terrain {
@@ -18,7 +17,7 @@ public:
   Cell &cell(Position position);
   const Cell &cell(Position position) const;
 
-  void generate(std::mt19937 &random);
+  void generate();
   void evaporateAndDiffusePheromones();
 
 private:

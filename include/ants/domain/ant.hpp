@@ -1,18 +1,18 @@
 #pragma once
 
-#include "ants/domain/behaviors/eating_behavior.hpp"
-#include "ants/domain/behaviors/moving_behavior.hpp"
+#include "ants/domain/behaviors/ant_behaviors.hpp"
 
 #include <vector>
 
-class Ant : public EatingBehavior, public MovingBehavior {
+class Ant {
 public:
-  explicit Ant(int lifeSpan = 365, int age = 0, Position position = {});
-  ~Ant() override = default;
+  explicit Ant(int lifeSpan = 365, int age = 0, Position position = {},
+               AntBehaviors behaviors = defaultAntBehaviors());
+  virtual ~Ant() = default;
 
   virtual void act() = 0;
-  void eat(double &foodStock) override;
-  void move(Position destination) override;
+  void eat(double &foodStock);
+  void move(Position destination);
   virtual void die() noexcept;
 
   int age() const noexcept { return age_; }
@@ -25,6 +25,7 @@ protected:
   void advanceDay();
   void requireAlive() const;
   virtual double foodConsumption() const noexcept { return 0.001; }
+  int daysWithoutFood() const noexcept { return daysWithoutFood_; }
 
 private:
   Position position_;
@@ -32,4 +33,6 @@ private:
   int lifeSpan_;
   bool alive_;
   std::vector<Position> memory_;
+  AntBehaviors behaviors_;
+  int daysWithoutFood_ = 0;
 };

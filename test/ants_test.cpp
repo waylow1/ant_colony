@@ -5,12 +5,35 @@
 #include "ants/domain/worker.hpp"
 
 #include <cmath>
-#include <cstdlib>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
 
 namespace {
+class TestEatingBehavior : public EatingBehavior {
+public:
+  bool eat(double &foodStock, double amount, int &daysWithoutFood) const override {
+    ++calls;
+    lastAmount = amount;
+    foodStock -= amount;
+    daysWithoutFood = 0;
+    return true;
+  }
+  mutable int calls = 0;
+  mutable double lastAmount = 0;
+};
+
+class TestMovingBehavior : public MovingBehavior {
+public:
+  void move(Position &position, std::vector<Position> &memory,
+            Position destination) const override {
+    ++calls;
+    memory.push_back(position);
+    position = destination;
+  }
+  mutable int calls = 0;
+};
+
 void check(bool value, const char *message) {
   if (!value) {
     throw std::runtime_error(message);
@@ -18,32 +41,33 @@ void check(bool value, const char *message) {
 }
 
 void testQueen() {
-  std::srand(123);
   Queen queen;
   queen.move({3, 4});
   double food = 1;
   queen.eat(food);
   check(std::abs(food - 0.99) < 1e-9, "Queen food consumption");
-  auto births = queen.giveBirth();
-  check(births.size() == 2 && dynamic_cast<Scout *>(births[0].get()),
-        "First scout birth");
-  check(births[0]->position() == queen.position(), "Birth position");
+  check(queen.canLayLarvae(), "Queen cannot initially lay larvae");
+  check(queen.layLarvae() == 2, "Queen did not lay two larvae");
+  check(!queen.canLayLarvae() && queen.layLarvae() == 0,
+        "Queen laid twice in one day");
   queen.setAttacked();
   queen.act();
-  check(queen.birthBlocked(), "Attack did not block birth");
-  bool threw = false;
-  try {
-    static_cast<void>(queen.giveBirth());
-  } catch (const std::logic_error &) {
-    threw = true;
-  }
-  check(threw, "Blocked birth succeeded");
+  check(!queen.canLayLarvae(), "Attack did not block laying");
+  check(queen.layLarvae() == 0, "Attacked queen laid larvae");
   queen.act();
-  check(!queen.birthBlocked() && queen.giveBirth().size() == 2,
-        "Birth did not resume");
+  check(queen.canLayLarvae(), "Laying did not resume");
+  check(queen.layLarvae() == 2, "Queen did not resume laying");
   Queen oldQueen(2, 1);
   oldQueen.act();
   check(!oldQueen.alive(), "Queen lifespan");
+  check(!oldQueen.canLayLarvae(), "Dead queen can lay larvae");
+  bool threw = false;
+  try {
+    static_cast<void>(oldQueen.layLarvae());
+  } catch (const std::logic_error &) {
+    threw = true;
+  }
+  check(threw, "Dead queen laid larvae");
 }
 
 void testWorkers() {
@@ -116,6 +140,13 @@ void testSoldierAndSlaver() {
     hungry.eat(food);
   }
   check(!hungry.alive(), "Slaver did not starve");
+
+  const AntBehaviors shared = slaveAntBehaviors();
+  SlaveMaster first({}, shared);
+  SlaveMaster second({}, shared);
+  first.eat(food);
+  check(first.daysWithoutFood() == 1 && second.daysWithoutFood() == 0,
+        "Hunger state was shared between ants");
 }
 
 void testLifespanAndFood() {
@@ -127,6 +158,7 @@ void testLifespanAndFood() {
   for (int i = 0; i < 365; ++i) {
     oldWorker.act();
   }
+
   check(!oldWorker.alive() && oldWorker.age() == 365, "Worker lifespan");
   bool threw = false;
   try {
@@ -136,6 +168,42 @@ void testLifespanAndFood() {
   }
   check(threw, "Dead ant acted");
 }
+
+void testInjectedBehaviors() {
+  auto eating = std::make_shared<TestEatingBehavior>();
+  auto moving = std::make_shared<TestMovingBehavior>();
+  Queen queen(AntBehaviors{eating, moving});
+  queen.move({3, 4});
+  double food = 1;
+  queen.eat(food);
+  check(moving->calls == 1 && eating->calls == 1,
+        "Queen did not use injected behaviors");
+  check(std::abs(eating->lastAmount - 0.01) < 1e-9,
+        "Queen consumption not passed to behavior");
+
+  Worker worker({3, 4}, AntBehaviors{eating, moving});
+  worker.move({4, 4});
+  worker.eat(food);
+  check(moving->calls == 2 && eating->calls == 2,
+        "Worker did not use injected behaviors");
+  check(std::abs(eating->lastAmount - 0.001) < 1e-9,
+        "Worker consumption not passed to behavior");
+
+  bool threw = false;
+  try {
+    Worker invalid({}, AntBehaviors{nullptr, moving});
+  } catch (const std::invalid_argument &) {
+    threw = true;
+  }
+  check(threw, "Null behavior accepted");
+  threw = false;
+  try {
+    Worker invalid({}, AntBehaviors{eating, nullptr});
+  } catch (const std::invalid_argument &) {
+    threw = true;
+  }
+  check(threw, "Null movement behavior accepted");
+}
 } // namespace
 
 int main() {
@@ -144,6 +212,7 @@ int main() {
     testWorkers();
     testSoldierAndSlaver();
     testLifespanAndFood();
+    testInjectedBehaviors();
   } catch (const std::exception &error) {
     std::cerr << "Ant test failed: " << error.what() << '\n';
     return 1;

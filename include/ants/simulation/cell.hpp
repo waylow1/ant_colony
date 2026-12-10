@@ -24,6 +24,7 @@ public:
 
   double pheromones() const { return pheromones_; }
   bool explored() const { return explored_; }
+  void setExplored() { explored_ = true; }
   int antCount() const { return antCount_; }
 
 private:

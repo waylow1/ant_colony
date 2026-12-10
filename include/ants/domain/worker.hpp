@@ -4,7 +4,8 @@
 
 class Worker : public Ant {
 public:
-  explicit Worker(Position position = {});
+  explicit Worker(Position position = {},
+                  AntBehaviors behaviors = defaultAntBehaviors());
   void act() override;
   virtual bool major() const noexcept { return age() >= 15; }
   int carriedFood() const noexcept { return carriedFood_; }

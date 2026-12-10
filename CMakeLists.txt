@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(ANTS_DOMAIN_SOURCES
     src/domain/ant.cpp
+    src/domain/ant_behaviors.cpp
     src/domain/queen.cpp
     src/domain/scout.cpp
     src/domain/slave_master.cpp
@@ -22,6 +23,7 @@ add_executable(ants_colony
     src/app/main.cpp
     ${ANTS_DOMAIN_SOURCES}
     ${ANTS_SIMULATION_SOURCES}
+    src/simulation/simulation.cpp
     src/inventory/stock.cpp
 )
 
@@ -36,4 +38,15 @@ if(BUILD_TESTING)
     add_executable(terrain_tests test/terrain_test.cpp ${ANTS_SIMULATION_SOURCES})
     target_include_directories(terrain_tests PRIVATE include)
     add_test(NAME terrain_tests COMMAND terrain_tests)
+
+    add_executable(simulation_tests test/simulation_test.cpp
+        src/simulation/simulation.cpp src/simulation/terrain.cpp
+        ${ANTS_DOMAIN_SOURCES})
+    target_include_directories(simulation_tests PRIVATE include)
+    add_test(NAME simulation_tests COMMAND simulation_tests)
+
+    add_test(NAME first_run COMMAND ants_colony --width 41 --height 21
+             --seed 42 --hours 24)
+    set_tests_properties(first_run PROPERTIES
+        PASS_REGULAR_EXPRESSION "Jour 1 \\| fourmis : 1 \\| larves : 2")
 endif()

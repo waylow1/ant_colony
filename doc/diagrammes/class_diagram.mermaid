@@ -4,12 +4,16 @@ classDiagram
 
     class Simulation {
         -Terrain terrain
-        -Colony colony
-        -list~Ant~ ants
-        -int turn
-        +run()
+        -Queen queen
+        -vector~Ant~ ants
+        -int larvae
+        -bool firstAnt
+        -double foodStock
+        -int hours
         +playTurn()
-        +writeEvolution()
+        +notifyQueenAttacked()
+        +finished()
+        -createAnt()
     }
 
     class Parameters {
@@ -20,11 +24,16 @@ classDiagram
         +render(terrain, output)
     }
 
+    class DisplayAnt {
+        +Position position
+        +char symbol
+    }
+
     class Terrain {
         -int width
         -int height
         -Cell cells
-        +generate(random)
+        +generate()
         +evaporateAndDiffusePheromones()
         +cell(position)
     }
@@ -59,15 +68,39 @@ classDiagram
         -int age
         -int lifeSpan
         -path memory
+        -AntBehaviors behaviors
         +act()*
         +eat()
         +move()
         +die()
     }
 
+    class AntBehaviors {
+        +EatingBehavior eating
+        +MovingBehavior moving
+    }
+
+    class EatingBehavior {
+        <<interface>>
+        +eat(foodStock, amount, daysWithoutFood) bool
+    }
+
+    class MovingBehavior {
+        <<interface>>
+        +move(position, memory, destination)
+    }
+
+    class StandardEatingBehavior
+    class SlaveEatingBehavior
+    class RememberingMovingBehavior
+
     class Queen {
         -bool attacked
-        +giveBirth()
+        -bool birthBlocked
+        -bool laidToday
+        +canLayLarvae()
+        +layLarvae()
+        +setAttacked()
     }
 
     class Worker {
@@ -97,14 +130,23 @@ classDiagram
     }
 
     Simulation *-- Terrain
-    Simulation *-- Colony
+    Simulation *-- Queen
     Simulation *-- "0..*" Ant
-    Simulation --> Parameters
-    Simulation --> Display
+    Simulation ..> AntBehaviors : injection
     Display --> Terrain : renders
+    Display ..> DisplayAnt : renders
     Terrain *-- "*" Cell
     Cell --> CellType
     Colony --> "*" Cell
+    Ant *-- AntBehaviors
+    AntBehaviors o-- EatingBehavior
+    AntBehaviors o-- MovingBehavior
+    EatingBehavior <|.. StandardEatingBehavior
+    EatingBehavior <|.. SlaveEatingBehavior
+    MovingBehavior <|.. RememberingMovingBehavior
+    Simulation ..> Worker : creates
+    Simulation ..> Scout : creates
+    Simulation ..> Soldier : creates
 
     Ant <|-- Queen
     Ant <|-- Worker

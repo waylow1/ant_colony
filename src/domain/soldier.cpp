@@ -1,7 +1,10 @@
 #include "ants/domain/soldier.hpp"
 #include "ants/domain/slave_master.hpp"
 
-Soldier::Soldier(Position position) : Ant(365, 0, position) {}
+#include <utility>
+
+Soldier::Soldier(Position position, AntBehaviors behaviors)
+    : Ant(365, 0, position, std::move(behaviors)) {}
 
 void Soldier::act() {
   advanceDay();

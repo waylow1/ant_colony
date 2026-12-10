@@ -1,6 +1,9 @@
 #include "ants/domain/scout.hpp"
 
-Scout::Scout(Position position) : Worker(position) {}
+#include <utility>
+
+Scout::Scout(Position position, AntBehaviors behaviors)
+    : Worker(position, std::move(behaviors)) {}
 
 void Scout::act() { advanceDay(); }
 

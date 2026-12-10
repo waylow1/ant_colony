@@ -1,25 +1,13 @@
 #include "ants/domain/slave_master.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <stdexcept>
+#include <utility>
 
-SlaveMaster::SlaveMaster(Position position) : Ant(365, 0, position) {}
+SlaveMaster::SlaveMaster(Position position, AntBehaviors behaviors)
+    : Ant(365, 0, position, std::move(behaviors)) {}
 
 void SlaveMaster::act() { advanceDay(); }
-
-void SlaveMaster::eat(double &foodStock) {
-  requireAlive();
-  if (!std::isfinite(foodStock) || foodStock < 0) {
-    throw std::invalid_argument("Invalid food stock");
-  }
-  if (foodStock >= foodConsumption()) {
-    foodStock -= foodConsumption();
-    daysWithoutFood_ = 0;
-  } else if (++daysWithoutFood_ >= 10) {
-    die();
-  }
-}
 
 void SlaveMaster::stealLarvae(int &availableLarvae) {
   requireAlive();

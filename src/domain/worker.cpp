@@ -2,9 +2,11 @@
 
 #include <cmath>
 #include <stdexcept>
+#include <utility>
 using namespace std;
 
-Worker::Worker(Position position) : Ant(365, 0, position) {}
+Worker::Worker(Position position, AntBehaviors behaviors)
+    : Ant(365, 0, position, std::move(behaviors)) {}
 
 void Worker::act() { advanceDay(); }
 

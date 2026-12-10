@@ -3,5 +3,6 @@
 class EatingBehavior {
 public:
   virtual ~EatingBehavior() = default;
-  virtual void eat(double &foodStock) = 0;
+  virtual bool eat(double &foodStock, double amount,
+                   int &daysWithoutFood) const = 0;
 };

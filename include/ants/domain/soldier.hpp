@@ -5,7 +5,8 @@ class SlaveMaster;
 
 class Soldier : public Ant {
 public:
-  explicit Soldier(Position position = {});
+  explicit Soldier(Position position = {},
+                   AntBehaviors behaviors = defaultAntBehaviors());
   void act() override;
   bool attack(SlaveMaster &slaver);
 

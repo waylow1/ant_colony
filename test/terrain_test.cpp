@@ -2,7 +2,7 @@
 #include "ants/simulation/display.hpp"
 
 #include <iostream>
-#include <random>
+#include <cstdlib>
 #include <sstream>
 #include <stdexcept>
 
@@ -65,8 +65,8 @@ void testEvenSizeIsRefused() {
 void testGeneratedTerrain() {
   const TerrainParameters parameters{211, 201};
   Terrain terrain(parameters);
-  std::mt19937 random(42);
-  terrain.generate(random);
+  std::srand(42);
+  terrain.generate();
 
   int obstacles = 0;
   int smallFoodStocks = 0;
@@ -96,10 +96,10 @@ void testGeneratedTerrain() {
 void testGenerationIsRepeatableAndDisplayable() {
   Terrain first(TerrainParameters{31, 21});
   Terrain second(TerrainParameters{31, 21});
-  std::mt19937 firstRandom(1234);
-  std::mt19937 secondRandom(1234);
-  first.generate(firstRandom);
-  second.generate(secondRandom);
+  std::srand(1234);
+  first.generate();
+  std::srand(1234);
+  second.generate();
 
   std::ostringstream output;
   Display{}.render(first, output);
@@ -124,10 +124,9 @@ void testGenerationIsRepeatableAndDisplayable() {
 
 void testGenerationRejectsTooSmallTerrain() {
   Terrain terrain(TerrainParameters{3, 3});
-  std::mt19937 random(1);
   bool threw = false;
   try {
-    terrain.generate(random);
+    terrain.generate();
   } catch (const std::invalid_argument &) {
     threw = true;
   }
@@ -142,6 +141,50 @@ void testDisplayShowsIndividualCells() {
   Display{}.render(terrain, output);
   check(output.str().find(" |#..|\n |.C.|\n |..$|\n") != std::string::npos,
         "Display did not show the actual terrain cells");
+
+  std::ostringstream withAnt;
+  Display{}.render(terrain, withAnt, 3, 3, {{{0, 1}, 'E'}});
+  check(withAnt.str().find(" |EC.|\n") != std::string::npos,
+        "Display did not show the ant");
+
+  std::ostringstream inColony;
+  Display{}.render(terrain, inColony, 3, 3, {{{1, 1}, 'O'}});
+  check(inColony.str().find(" |.@.|\n") != std::string::npos,
+        "Ant in colony was hidden");
+
+  Terrain scaled(TerrainParameters{9, 9});
+  std::ostringstream nearColony;
+  Display{}.render(scaled, nearColony, 3, 3, {{{3, 3}, 'S'}});
+  check(nearColony.str().find(" |.@.|\n") != std::string::npos,
+        "Ant near colony was hidden in scaled display");
+
+  std::ostringstream types;
+  Display{}.render(terrain, types, 3, 3,
+                   {{{0, 1}, 'E'}, {{2, 1}, 'O'}, {{0, 2}, 'S'},
+                    {{1, 2}, 'X'}, {{2, 0}, 'R'}});
+  check(types.str().find(" |#.R|\n |ECO|\n |SX$|\n") != std::string::npos,
+        "Ant types were not displayed");
+
+  std::ostringstream mixed;
+  Display{}.render(terrain, mixed, 3, 3,
+                   {{{0, 1}, 'E'}, {{0, 1}, 'O'}});
+  check(mixed.str().find(" |*C.|\n") != std::string::npos,
+        "Mixed ant types were not shown");
+
+  std::ostringstream sameType;
+  Display{}.render(terrain, sameType, 3, 3,
+                   {{{0, 1}, 'E'}, {{0, 1}, 'E'}});
+  check(sameType.str().find(" |EC.|\n") != std::string::npos,
+        "Same type ants should keep their symbol");
+
+  bool threw = false;
+  try {
+    std::ostringstream invalid;
+    Display{}.render(terrain, invalid, 3, 3, {{{0, 0}, '?'}});
+  } catch (const std::invalid_argument &) {
+    threw = true;
+  }
+  check(threw, "Unknown ant symbol accepted");
 }
 }
 

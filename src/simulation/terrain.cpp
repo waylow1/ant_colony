@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdlib>
 #include <stdexcept>
 #include <vector>
 
@@ -14,15 +15,12 @@ constexpr int largeFoodPerCell = 20000;
 const std::array<Position, 4> directions = {
     Position{1, 0}, Position{-1, 0}, Position{0, 1}, Position{0, -1}};
 
-bool placeLargeFoodCluster(Terrain &terrain, std::mt19937 &random,
-                           bool nearTop) {
+bool placeLargeFoodCluster(Terrain &terrain, bool nearTop) {
   const int band = std::max(2, terrain.height() / 10);
-  std::uniform_int_distribution<int> xDistribution(0, terrain.width() - 3);
-  std::uniform_int_distribution<int> depthDistribution(0, band - 2);
 
   for (int attempt = 0; attempt < 512; ++attempt) {
-    const int x = xDistribution(random);
-    const int depth = depthDistribution(random);
+    const int x = std::rand() % (terrain.width() - 2);
+    const int depth = std::rand() % (band - 1);
     const int y = nearTop ? depth : terrain.height() - 1 - depth;
     const int verticalDirection = nearTop ? 1 : -1;
     const std::array<Position, 5> cluster = {
@@ -50,14 +48,11 @@ bool placeLargeFoodCluster(Terrain &terrain, std::mt19937 &random,
 }
 
 // Grow each group through the four side-adjacent cells.
-int placeObstacleGroup(Terrain &terrain, std::mt19937 &random,
-                       int requestedSize) {
-  std::uniform_int_distribution<int> xDistribution(0, terrain.width() - 1);
-  std::uniform_int_distribution<int> yDistribution(0, terrain.height() - 1);
-
+int placeObstacleGroup(Terrain &terrain, int requestedSize) {
   for (int groupSize = requestedSize; groupSize > 0; --groupSize) {
     for (int attempt = 0; attempt < 64; ++attempt) {
-      const Position start{xDistribution(random), yDistribution(random)};
+      const Position start{std::rand() % terrain.width(),
+                           std::rand() % terrain.height()};
       if (terrain.cell(start).type() != CellType::EMPTY) {
         continue;
       }
@@ -66,9 +61,7 @@ int placeObstacleGroup(Terrain &terrain, std::mt19937 &random,
       std::vector<Position> group;
       while (!frontier.empty() &&
              static_cast<int>(group.size()) < groupSize) {
-        std::uniform_int_distribution<std::size_t> frontierDistribution(
-            0, frontier.size() - 1);
-        const std::size_t index = frontierDistribution(random);
+        const std::size_t index = std::rand() % frontier.size();
         const Position position = frontier[index];
         frontier[index] = frontier.back();
         frontier.pop_back();
@@ -114,15 +107,19 @@ bool hasNearbyFood(const Terrain &terrain, Position position) {
   return false;
 }
 
-void placeObstacles(Terrain &terrain, std::mt19937 &random, int area) {
+void placeObstacles(Terrain &terrain, int area) {
   const int target = static_cast<int>(std::lround(area * obstacleCoverage));
-  std::discrete_distribution<int> groupSizeDistribution{50, 30, 10, 5, 4, 1};
+  const std::array<int, 6> thresholds = {50, 80, 90, 95, 99, 100};
   int placed = 0;
 
   while (placed < target) {
-    const int size = std::min(1 + groupSizeDistribution(random),
-                              target - placed);
-    const int added = placeObstacleGroup(terrain, random, size);
+    const int draw = std::rand() % 100;
+    int size = 1;
+    while (draw >= thresholds[size - 1]) {
+      ++size;
+    }
+    size = std::min(size, target - placed);
+    const int added = placeObstacleGroup(terrain, size);
     if (added == 0) {
       throw std::runtime_error("Could not place the requested obstacles");
     }
@@ -130,7 +127,7 @@ void placeObstacles(Terrain &terrain, std::mt19937 &random, int area) {
   }
 }
 
-void placeSmallFoodStocks(Terrain &terrain, std::mt19937 &random, int area) {
+void placeSmallFoodStocks(Terrain &terrain, int area) {
   const int target = static_cast<int>(std::lround(area * smallFoodCoverage));
   std::vector<Position> candidates;
   candidates.reserve(area);
@@ -142,7 +139,10 @@ void placeSmallFoodStocks(Terrain &terrain, std::mt19937 &random, int area) {
       }
     }
   }
-  std::shuffle(candidates.begin(), candidates.end(), random);
+  for (std::size_t remaining = candidates.size(); remaining > 1; --remaining) {
+    const std::size_t selected = std::rand() % remaining;
+    std::swap(candidates[remaining - 1], candidates[selected]);
+  }
 
   int placed = 0;
   for (Position position : candidates) {
@@ -192,7 +192,7 @@ const Cell &Terrain::cell(Position position) const {
   return cells_[position.y][position.x];
 }
 
-void Terrain::generate(std::mt19937 &random) {
+void Terrain::generate() {
   if (width_ < 5 || height_ < 7) {
     throw std::invalid_argument(
         "Terrain generation requires a width of at least 5 and a height of "
@@ -202,12 +202,12 @@ void Terrain::generate(std::mt19937 &random) {
   cells_ = std::vector<std::vector<Cell>>(height_, std::vector<Cell>(width_));
   cell(center()).setType(CellType::COLONY);
 
-  if (!placeLargeFoodCluster(*this, random, true) ||
-      !placeLargeFoodCluster(*this, random, false)) {
+  if (!placeLargeFoodCluster(*this, true) ||
+      !placeLargeFoodCluster(*this, false)) {
     throw std::runtime_error("Could not place both large food clusters");
   }
 
   const int area = width_ * height_;
-  placeObstacles(*this, random, area);
-  placeSmallFoodStocks(*this, random, area);
+  placeObstacles(*this, area);
+  placeSmallFoodStocks(*this, area);
 }
