@@ -50,6 +50,8 @@ void check(bool value, const char *message) {
 void testFirstDays() {
   std::srand(42);
   Simulation simulation(Terrain(TerrainParameters{11, 11}));
+  check(simulation.foodStock() == Constants::initialFoodStock,
+        "Initial colony food stock");
   check(simulation.queen().position() == Position{5, 5}, "Queen position");
   check(simulation.terrain().cell({5, 5}).explored(), "Colony not explored");
 
@@ -58,12 +60,16 @@ void testFirstDays() {
   }
   check(simulation.ants().empty(), "Ants born before one day");
   check(simulation.larvae() == 0, "Larvae before first day");
-  check(simulation.foodStock() == 2, "Food consumed before one day");
+  check(simulation.foodStock() == Constants::initialFoodStock,
+        "Food consumed before one day");
 
   simulation.playTurn();
   check(simulation.ants().empty(), "Larvae hatched on laying day");
   check(simulation.larvae() == 2, "Queen did not lay two larvae");
-  check(std::abs(simulation.foodStock() - 1.99) < 1e-9, "Queen food");
+  check(std::abs(simulation.foodStock() -
+                 (Constants::initialFoodStock - Constants::queenDailyFood)) <
+            1e-9,
+        "Queen food");
 
   for (int hour = 0; hour < 23; ++hour) {
     simulation.playTurn();
@@ -76,7 +82,9 @@ void testFirstDays() {
   check(dynamic_cast<const Scout *>(simulation.ants()[0].get()) != nullptr,
         "First ant is not a scout");
   check(simulation.ants()[0]->age() == 0, "Newborn has incorrect age");
-  check(std::abs(simulation.foodStock() - 1.98) < 1e-9,
+  check(std::abs(simulation.foodStock() -
+                 (Constants::initialFoodStock -
+                  2 * Constants::queenDailyFood)) < 1e-9,
         "Larvae consumed food before hatching");
   check(simulation.ants()[0]->position() == Position{5, 5}, "Birth position");
 
@@ -87,7 +95,9 @@ void testFirstDays() {
         "Scout moved before reaching maturity");
   check(simulation.ants().size() == 4 && simulation.larvae() == 2,
         "Third-day hatch or clutch is incorrect");
-  check(std::abs(simulation.foodStock() - 1.968) < 1e-9,
+  check(std::abs(simulation.foodStock() -
+                 (Constants::initialFoodStock - 3 * Constants::queenDailyFood -
+                  2 * Constants::antDailyFood)) < 1e-9,
         "Wrong food consumption after three days");
   for (int hour = 0; hour < 24; ++hour) {
     simulation.playTurn();
@@ -101,7 +111,9 @@ void testFirstDays() {
         "Scout did not explore destination");
   check(simulation.ants().size() == 6 && simulation.larvae() == 2,
         "Fourth-day hatch or clutch is incorrect");
-  check(std::abs(simulation.foodStock() - 1.954) < 1e-9,
+  check(std::abs(simulation.foodStock() -
+                 (Constants::initialFoodStock - 4 * Constants::queenDailyFood -
+                  6 * Constants::antDailyFood)) < 1e-9,
         "Wrong food consumption after four days");
 }
 

@@ -8,11 +8,12 @@ constexpr int terrainHeight = 201;
 constexpr int hoursPerDay = 24;
 constexpr int antLifeDays = 365;
 constexpr int queenLifeDays = 10 * antLifeDays;
+constexpr float simulationHourSeconds = 0.01f;
 constexpr int workerMaturityDays = 15;
 constexpr int scoutMaturityDays = 2;
 constexpr int slaveDaysWithoutFood = 10;
 
-constexpr double initialFoodStock = 2.0;
+constexpr double initialFoodStock = 200.0;
 constexpr double queenDailyFood = 0.01;
 constexpr double antDailyFood = 0.001;
 constexpr int larvaePerDay = 2;

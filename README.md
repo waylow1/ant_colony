@@ -14,3 +14,26 @@
 cmake -S . -B build
 cmake --build build
 ```
+
+## Utilisation
+
+Le programme ouvre la fenêtre SFML et génère le terrain aux dimensions du
+sujet (**211 × 201**). La simulation avance jusqu'à la mort de la reine, au
+maximum de sa durée de vie de dix ans. La graine est choisie automatiquement.
+Installer SFML 3 (par exemple `sudo apt install libsfml-dev` sur Ubuntu), puis
+lancer sans argument :
+
+```sh
+./build/ants_colony
+```
+
+Sans SFML, la version terminal peut être compilée avec
+`-DANTS_WITH_SFML=OFF`, puis lancée de la même façon.
+
+La fenêtre simule environ 100 heures par seconde. Espace met en pause ;
+fermer la fenêtre arrête la simulation. À la fin, la fenêtre reste ouverte.
+Les cases inexplorées sont grisées ; les cases explorées sont vert pâle.
+Nourriture et obstacles gardent leur couleur propre, assombrie tant qu'ils
+n'ont pas été explorés. La colonie est brune ; la reine magenta ; les
+éclaireuses bleues, ouvrières orange, soldats rouges et esclavagistes violets.
+Plusieurs fourmis sur une même case peuvent se masquer.

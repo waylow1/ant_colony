@@ -4,6 +4,8 @@ project(ants_colony VERSION 1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+option(ANTS_WITH_SFML "Build the graphical display with SFML 3" ON)
+
 set(ANTS_DOMAIN_SOURCES
     src/domain/ant.cpp
     src/domain/ant_behaviors.cpp
@@ -29,6 +31,13 @@ add_executable(ants_colony
 
 target_include_directories(ants_colony PRIVATE include)
 
+if(ANTS_WITH_SFML)
+    find_package(SFML 3 COMPONENTS Graphics Window System REQUIRED)
+    target_sources(ants_colony PRIVATE src/simulation/sfml_display.cpp)
+    target_link_libraries(ants_colony PRIVATE SFML::Graphics SFML::Window SFML::System)
+    target_compile_definitions(ants_colony PRIVATE ANTS_WITH_SFML)
+endif()
+
 include(CTest)
 if(BUILD_TESTING)
     add_executable(ants_domain_tests test/ants_test.cpp ${ANTS_DOMAIN_SOURCES})
@@ -45,8 +54,9 @@ if(BUILD_TESTING)
     target_include_directories(simulation_tests PRIVATE include)
     add_test(NAME simulation_tests COMMAND simulation_tests)
 
-    add_test(NAME first_run COMMAND ants_colony --width 41 --height 21
-             --seed 42 --hours 24)
-    set_tests_properties(first_run PROPERTIES
-        PASS_REGULAR_EXPRESSION "Jour 1 \\| fourmis : 1 \\| larves : 2")
+    if(NOT ANTS_WITH_SFML)
+        add_test(NAME first_run COMMAND ants_colony)
+        set_tests_properties(first_run PROPERTIES
+            PASS_REGULAR_EXPRESSION "Jour 1 \\| fourmis : 1 \\| larves : 2")
+    endif()
 endif()
