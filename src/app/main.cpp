@@ -70,12 +70,7 @@ int main() {
 
     const auto reportDay = [&]() {
       if (simulation.hours() % Constants::hoursPerDay == 0) {
-        std::cout << "Jour " << simulation.hours() / Constants::hoursPerDay
-                  << " | fourmis : "
-                  << simulation.ants().size() + (simulation.queen().alive() ? 1 : 0)
-                  << " | larves : " << simulation.larvae()
-                  << " | nourriture : " << std::fixed << std::setprecision(3)
-                  << simulation.foodStock() << '\n';
+        simulation.dumpGnuplot();
       }
     };
 #ifdef ANTS_WITH_SFML

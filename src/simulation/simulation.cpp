@@ -11,12 +11,16 @@
 #include <stdexcept>
 #include <utility>
 #include <vector>
+#include <iostream>
+#include <fstream>
 
 Simulation::Simulation(Terrain terrain, AntBehaviors behaviors)
     : terrain_(std::move(terrain)), behaviors_(std::move(behaviors)),
       queen_(behaviors_) {
   queen_.move(terrain_.center());
   terrain_.cell(terrain_.center()).setExplored();
+  fileManager_ = FileManager();
+
 }
 
 void Simulation::playTurn() {
@@ -29,6 +33,29 @@ void Simulation::playTurn() {
   if (hours_ % Constants::hoursPerDay == 0) {
     finishDay();
   }
+}
+
+void Simulation::dumpGnuplot() {
+
+  int scouts = 0;
+  int soldiers = 0;
+  int workers = 0;
+  for (const auto &ant : ants_) {
+    if (dynamic_cast<const Scout *>(ant.get()) != nullptr) {
+      ++scouts;
+    } else if (dynamic_cast<const Soldier *>(ant.get()) != nullptr) {
+      ++soldiers;
+    } else if (dynamic_cast<const Worker *>(ant.get()) != nullptr) {
+      ++workers;
+    }
+  }
+
+  fileManager_.write(std::to_string(hours_ / Constants::hoursPerDay) + ' ' +
+                     std::to_string(scouts) + ' ' +
+                     std::to_string(soldiers) + ' ' +
+                     std::to_string(workers) + ' ' +
+                     std::to_string(foodStock_));
+
 }
 
 void Simulation::notifyQueenAttacked() {

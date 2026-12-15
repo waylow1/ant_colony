@@ -2,6 +2,7 @@
 
 #include "ants/domain/queen.hpp"
 #include "ants/simulation/terrain.hpp"
+#include "ants/handler/file_manager.hpp"
 
 #include <memory>
 #include <vector>
@@ -19,10 +20,13 @@ public:
   const Terrain &terrain() const { return terrain_; }
   const Queen &queen() const { return queen_; }
   const std::vector<std::unique_ptr<Ant>> &ants() const { return ants_; }
+  void dumpGnuplot();
 
 private:
   void moveAnts();
   void finishDay();
+  
+  FileManager fileManager_;
   std::unique_ptr<Ant> createAnt();
 
   Terrain terrain_;

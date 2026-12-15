@@ -21,12 +21,16 @@ set(ANTS_SIMULATION_SOURCES
     src/simulation/display.cpp
 )
 
+set(ANTS_HANDLER_SOURCES
+    src/handler/file_manager.cpp
+)
+
 add_executable(ants_colony
     src/app/main.cpp
     ${ANTS_DOMAIN_SOURCES}
     ${ANTS_SIMULATION_SOURCES}
+    ${ANTS_HANDLER_SOURCES}
     src/simulation/simulation.cpp
-    src/inventory/stock.cpp
 )
 
 target_include_directories(ants_colony PRIVATE include)
@@ -50,7 +54,7 @@ if(BUILD_TESTING)
 
     add_executable(simulation_tests test/simulation_test.cpp
         src/simulation/simulation.cpp src/simulation/terrain.cpp
-        ${ANTS_DOMAIN_SOURCES})
+        ${ANTS_DOMAIN_SOURCES} ${ANTS_HANDLER_SOURCES})
     target_include_directories(simulation_tests PRIVATE include)
     add_test(NAME simulation_tests COMMAND simulation_tests)
 

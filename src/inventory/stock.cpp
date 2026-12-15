@@ -1,1 +1,0 @@
-#include "ants/inventory/stock.hpp"
