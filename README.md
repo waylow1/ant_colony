@@ -35,5 +35,9 @@ fermer la fenêtre arrête la simulation. À la fin, la fenêtre reste ouverte.
 Les cases inexplorées sont grisées ; les cases explorées sont vert pâle.
 Nourriture et obstacles gardent leur couleur propre, assombrie tant qu'ils
 n'ont pas été explorés. La colonie est brune ; la reine magenta ; les
-éclaireuses bleues, ouvrières orange, soldats rouges et esclavagistes violets.
+éclaireuses bleues, ouvrières orange (jaunes quand elles rapportent de la
+nourriture), soldats rouges et esclavagistes violets.
+Les cases libres foncent avec leur niveau de phéromones : les pistes des
+ouvrières apparaissent comme des traits sombres, d'autant plus noirs qu'elles
+sont empruntées. Dans la version terminal, une piste est notée `~`.
 Plusieurs fourmis sur une même case peuvent se masquer.

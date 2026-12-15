@@ -1,6 +1,8 @@
 #pragma once
+#include "ants/constants.hpp"
 #include "ants/simulation/cell_type.hpp"
 
+#include <algorithm>
 #include <stdexcept>
 
 class Cell {
@@ -23,6 +25,19 @@ public:
   }
 
   double pheromones() const { return pheromones_; }
+  void setPheromones(double pheromones) {
+    if (pheromones < 0) {
+      throw std::invalid_argument("Pheromone level cannot be negative");
+    }
+    pheromones_ = std::min(pheromones, Constants::pheromoneMax);
+  }
+  void addPheromones(double amount) {
+    if (amount < 0) {
+      throw std::invalid_argument("Pheromone amount cannot be negative");
+    }
+    setPheromones(pheromones_ + amount);
+  }
+
   bool explored() const { return explored_; }
   void setExplored() { explored_ = true; }
   int antCount() const { return antCount_; }

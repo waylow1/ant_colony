@@ -19,6 +19,9 @@ char symbol(CellType type) {
   }
   return '?';
 }
+
+const double visibleTrail = 1.0;
+const char trailSymbol = '~';
 }
 
 void Display::render(const Terrain &terrain, std::ostream &output, int maxWidth,
@@ -65,8 +68,12 @@ void Display::render(const Terrain &terrain, std::ostream &output, int maxWidth,
       int obstacleCells = 0;
       bool containsFood = false;
       bool containsColony = false;
+      bool containsTrail = false;
       for (int y = startY; y < endY; ++y) {
         for (int x = startX; x < endX; ++x) {
+          if (terrain.cell({x, y}).pheromones() >= visibleTrail) {
+            containsTrail = true;
+          }
           const CellType candidate = terrain.cell({x, y}).type();
           switch (candidate) {
           case CellType::COLONY:
@@ -94,6 +101,9 @@ void Display::render(const Terrain &terrain, std::ostream &output, int maxWidth,
       }
       if (antSymbols[displayY][displayX] != '\0') {
         output << (containsColony ? '@' : antSymbols[displayY][displayX]);
+      } else if (containsTrail && selected != CellType::COLONY &&
+                 selected != CellType::FOOD) {
+        output << trailSymbol;
       } else {
         output << symbol(selected);
       }

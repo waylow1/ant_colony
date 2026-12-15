@@ -11,6 +11,10 @@ namespace {
 const std::array<Position, 4> directions = {
     Position{1, 0}, Position{-1, 0}, Position{0, 1}, Position{0, -1}};
 
+const std::array<Position, 8> neighborDirections = {
+    Position{1, 0},  Position{-1, 0}, Position{0, 1},  Position{0, -1},
+    Position{1, 1},  Position{1, -1}, Position{-1, 1}, Position{-1, -1}};
+
 bool placeLargeFoodCluster(Terrain &terrain, bool nearTop) {
   static_assert(Constants::largeFoodCells == 5,
                 "The large food cluster shape requires five cells");
@@ -209,4 +213,97 @@ void Terrain::generate() {
   const int area = width_ * height_;
   placeObstacles(*this, area);
   placeSmallFoodStocks(*this, area);
+}
+
+int Terrain::colonyCells() const {
+  int count = 0;
+  for (int y = 0; y < height_; ++y) {
+    for (int x = 0; x < width_; ++x) {
+      if (cells_[y][x].type() == CellType::COLONY) {
+        ++count;
+      }
+    }
+  }
+  return count;
+}
+
+void Terrain::growColony(int cells) {
+  int count = colonyCells();
+  while (count < cells) {
+    bool found = false;
+    Position best;
+    int bestDistance = 0;
+    for (int y = 0; y < height_; ++y) {
+      for (int x = 0; x < width_; ++x) {
+        const Position position{x, y};
+        if (cell(position).type() != CellType::EMPTY) {
+          continue;
+        }
+        bool touchesColony = false;
+        for (Position direction : directions) {
+          const Position neighbor{x + direction.x, y + direction.y};
+          if (inBounds(neighbor) &&
+              cell(neighbor).type() == CellType::COLONY) {
+            touchesColony = true;
+          }
+        }
+        const int dx = x - center().x;
+        const int dy = y - center().y;
+        const int distance = dx * dx + dy * dy;
+        if (touchesColony && (!found || distance < bestDistance)) {
+          found = true;
+          best = position;
+          bestDistance = distance;
+        }
+      }
+    }
+    if (!found) {
+      return;
+    }
+    cell(best).setType(CellType::COLONY);
+    cell(best).setExplored();
+    ++count;
+  }
+}
+
+void Terrain::evaporateAndDiffusePheromones() {
+  std::vector<std::vector<double>> next(height_,
+                                        std::vector<double>(width_, 0.0));
+
+  for (int y = 0; y < height_; ++y) {
+    for (int x = 0; x < width_; ++x) {
+      const double level = cells_[y][x].pheromones() *
+                           (1.0 - Constants::pheromoneEvaporationRate);
+      if (level == 0.0) {
+        continue;
+      }
+
+      std::vector<Position> neighbors;
+      for (Position direction : neighborDirections) {
+        const Position neighbor{x + direction.x, y + direction.y};
+        if (inBounds(neighbor) && cell(neighbor).type() != CellType::OBSTACLE) {
+          neighbors.push_back(neighbor);
+        }
+      }
+
+      double spread = 0.0;
+      if (!neighbors.empty()) {
+        spread = level * Constants::pheromoneDiffusionRate;
+      }
+      next[y][x] += level - spread;
+      for (Position neighbor : neighbors) {
+        next[neighbor.y][neighbor.x] += spread / neighbors.size();
+      }
+    }
+  }
+
+  for (int y = 0; y < height_; ++y) {
+    for (int x = 0; x < width_; ++x) {
+      double level = next[y][x];
+      if (level < Constants::pheromoneMinimum) {
+        level = 0.0;
+      }
+      cells_[y][x].setPheromones(level);
+    }
+  }
 }

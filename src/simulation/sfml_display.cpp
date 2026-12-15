@@ -8,11 +8,26 @@
 #include <SFML/Graphics.hpp>
 
 #include <algorithm>
+#include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <stdexcept>
 #include <string>
 
 namespace {
+std::uint8_t mixChannel(std::uint8_t from, std::uint8_t to, float amount) {
+  return static_cast<std::uint8_t>(from + (to - from) * amount);
+}
+
+sf::Color trailColor(sf::Color base, double pheromones) {
+  const sf::Color trail(30, 30, 30);
+  const float amount = static_cast<float>(std::sqrt(
+      std::log1p(pheromones) / std::log1p(Constants::pheromoneMax)));
+  return sf::Color(mixChannel(base.r, trail.r, amount),
+                   mixChannel(base.g, trail.g, amount),
+                   mixChannel(base.b, trail.b, amount));
+}
+
 sf::Color cellColor(const Cell &cell) {
   const bool explored = cell.explored();
   switch (cell.type()) {
@@ -23,7 +38,9 @@ sf::Color cellColor(const Cell &cell) {
   case CellType::OBSTACLE:
     return explored ? sf::Color(90, 100, 105) : sf::Color(40, 45, 50);
   case CellType::EMPTY:
-    return explored ? sf::Color(205, 230, 180) : sf::Color(165, 170, 170);
+    return trailColor(explored ? sf::Color(205, 230, 180)
+                               : sf::Color(165, 170, 170),
+                      cell.pheromones());
   }
   throw std::logic_error("Unknown cell type");
 }
@@ -35,7 +52,10 @@ sf::Color antColor(const Ant &ant) {
   if (dynamic_cast<const Soldier *>(&ant)) {
     return sf::Color(210, 55, 55);
   }
-  if (dynamic_cast<const Worker *>(&ant)) {
+  if (const auto *worker = dynamic_cast<const Worker *>(&ant)) {
+    if (worker->carriedFood() != 0) {
+      return sf::Color(250, 230, 30);
+    }
     return sf::Color(255, 155, 35);
   }
   if (dynamic_cast<const SlaveMaster *>(&ant)) {

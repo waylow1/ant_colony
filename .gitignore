@@ -13,3 +13,6 @@ build/
 *.tmp
 *.log
 *.cache
+assets/
+*.txt
+assets/evolution.txt

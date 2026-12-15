@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <stdexcept>
 #include <utility>
 using namespace std;
@@ -67,11 +68,17 @@ int Worker::dropFood() noexcept {
   return food;
 }
 
+void Worker::setDirection(Position direction) {
+  const bool oneStep = std::abs(direction.x) <= 1 && std::abs(direction.y) <= 1;
+  if (!oneStep || direction == Position{0, 0}) {
+    throw invalid_argument("A direction must point to one of the 8 neighbors");
+  }
+  direction_ = direction;
+}
+
 double Worker::dropPheromone() {
   requireAlive();
-  if (pheromoneReserve_ == 0) {
-    return 0.0;
-  }
-  return static_cast<double>(pheromoneReserve_--) /
-         Constants::workerPheromoneReserve;
+  const double dose = pheromoneReserve_ * Constants::pheromoneDropRatio;
+  pheromoneReserve_ -= dose;
+  return dose;
 }

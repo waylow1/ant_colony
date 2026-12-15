@@ -25,6 +25,9 @@ public:
   void generate();
   void evaporateAndDiffusePheromones();
 
+  int colonyCells() const;
+  void growColony(int cells);
+
 private:
   int width_;
   int height_;

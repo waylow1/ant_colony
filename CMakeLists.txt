@@ -19,6 +19,7 @@ set(ANTS_DOMAIN_SOURCES
 set(ANTS_SIMULATION_SOURCES
     src/simulation/terrain.cpp
     src/simulation/display.cpp
+    src/simulation/worker_search.cpp
 )
 
 set(ANTS_HANDLER_SOURCES
@@ -53,7 +54,7 @@ if(BUILD_TESTING)
     add_test(NAME terrain_tests COMMAND terrain_tests)
 
     add_executable(simulation_tests test/simulation_test.cpp
-        src/simulation/simulation.cpp src/simulation/terrain.cpp
+        src/simulation/simulation.cpp ${ANTS_SIMULATION_SOURCES}
         ${ANTS_DOMAIN_SOURCES} ${ANTS_HANDLER_SOURCES})
     target_include_directories(simulation_tests PRIVATE include)
     add_test(NAME simulation_tests COMMAND simulation_tests)

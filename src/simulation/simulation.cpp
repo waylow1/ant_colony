@@ -3,6 +3,7 @@
 #include "ants/domain/scout.hpp"
 #include "ants/domain/soldier.hpp"
 #include "ants/domain/worker.hpp"
+#include "ants/simulation/worker_search.hpp"
 
 #include <algorithm>
 #include <array>
@@ -87,7 +88,7 @@ void Simulation::moveAnts() {
     return type != CellType::OBSTACLE &&
            occupancy[destination.y][destination.x] < capacity;
   };
-  const auto randomDestination = [&](Position position, bool exploredOnly,
+  const auto openNeighbors = [&](Position position, bool exploredOnly,
                                      std::vector<Position> &destinations) {
     for (Position direction : directions) {
       const Position destination{position.x + direction.x,
@@ -105,7 +106,7 @@ void Simulation::moveAnts() {
       continue;
     }
     std::vector<Position> destinations;
-    randomDestination(scout->position(), false, destinations);
+    openNeighbors(scout->position(), false, destinations);
     if (!destinations.empty()) {
       const Position destination = destinations[std::rand() % destinations.size()];
       --occupancy[scout->position().y][scout->position().x];
@@ -123,12 +124,27 @@ void Simulation::moveAnts() {
     }
 
     if (worker->carriedFood() != 0) {
-      const Position destination = worker->previousPosition();
+      Position destination = worker->previousPosition();
+      bool enterColony = false;
+      for (Position direction : directions) {
+        const Position next{worker->position().x + direction.x,
+                            worker->position().y + direction.y};
+        if (!enterColony && canEnter(next) &&
+            terrain_.cell(next).type() == CellType::COLONY) {
+          destination = next;
+          enterColony = true;
+        }
+      }
       if (canEnter(destination)) {
+        terrain_.cell(worker->position()).addPheromones(worker->dropPheromone());
         --occupancy[worker->position().y][worker->position().x];
-        worker->returnStep();
+        if (enterColony) {
+          worker->move(destination);
+        } else {
+          worker->returnStep();
+        }
         ++occupancy[destination.y][destination.x];
-        if (destination == terrain_.center()) {
+        if (terrain_.cell(destination).type() == CellType::COLONY) {
           worker->bringBackFood(foodStock_);
           worker->resetPath();
         }
@@ -145,15 +161,21 @@ void Simulation::moveAnts() {
     }
 
     std::vector<Position> destinations;
-    randomDestination(worker->position(), true, destinations);
+    openNeighbors(worker->position(), true, destinations);
     if (destinations.empty()) {
       continue;
     }
-    const Position destination = destinations[std::rand() % destinations.size()];
-    --occupancy[worker->position().y][worker->position().x];
+    if (terrain_.cell(worker->position()).type() == CellType::COLONY) {
+      worker->setDirection(directions[std::rand() % directions.size()]);
+    }
+    const Position previous = worker->position();
+    const Position destination = chooseSearchStep(
+        terrain_, previous, worker->direction(), destinations, worker->path());
+    --occupancy[previous.y][previous.x];
     worker->search(destination);
+    worker->setDirection({destination.x - previous.x, destination.y - previous.y});
     ++occupancy[destination.y][destination.x];
-    if (destination == terrain_.center()) {
+    if (terrain_.cell(destination).type() == CellType::COLONY) {
       worker->resetPath();
     }
     Cell &cell = terrain_.cell(destination);
@@ -166,6 +188,8 @@ void Simulation::moveAnts() {
 }
 
 void Simulation::finishDay() {
+  terrain_.evaporateAndDiffusePheromones();
+
   queen_.eat(foodStock_);
   if (!queen_.alive()) {
     return;
@@ -184,6 +208,10 @@ void Simulation::finishDay() {
       auto *worker = dynamic_cast<Worker *>(ant.get());
       if (worker != nullptr && worker->carriedFood() > 0) {
         Cell &cell = terrain_.cell(worker->position());
+        if (cell.type() == CellType::COLONY) {
+          foodStock_ += worker->dropFood();
+          continue;
+        }
         if ((cell.type() != CellType::EMPTY && cell.type() != CellType::FOOD) ||
             cell.food() > std::numeric_limits<int>::max() - worker->carriedFood()) {
           throw std::logic_error("Cannot drop food on this cell");
@@ -200,6 +228,10 @@ void Simulation::finishDay() {
     ants_.push_back(createAnt());
     --larvae_;
   }
+
+  const int population = static_cast<int>(ants_.size()) + 1;
+  terrain_.growColony((population + Constants::antsPerColonyCell - 1) /
+                      Constants::antsPerColonyCell);
 
   larvae_ = queen_.layLarvae();
 }

@@ -56,7 +56,8 @@ int main() {
 
 #ifndef ANTS_WITH_SFML
       std::cout << "Graine : " << seed << '\n';
-      std::cout << "C colonie | $ nourriture | # obstacle | . libre | @ colonie occupée\n"
+      std::cout << "C colonie | $ nourriture | # obstacle | . libre | ~ phéromones"
+                   " | @ colonie occupée\n"
                    "R reine | E éclaireuse | O ouvrière | S soldat | X esclavagiste"
                    " | * types mélangés\n"
                    "Un symbole peut représenter plusieurs cases ou fourmis.\n";
@@ -104,7 +105,7 @@ int main() {
         ++slavers;
       }
     }
-    std::cout << "État après " << simulation.hours() << " h"
+    std::cout << "Seed : " << seed << " | État après " << simulation.hours() << " h"
               << (simulation.finished() ? " : la reine est morte\n" : "\n");
     std::cout << "R : " << (simulation.queen().alive() ? 1 : 0)
               << " | E : " << scouts << " | O : " << workers
@@ -112,7 +113,7 @@ int main() {
               << " | larves : " << simulation.larvae() << '\n';
     Display{}.render(simulation.terrain(), std::cout, 76, 32, ants);
 #else
-    std::cout << "État après " << simulation.hours() << " h"
+    std::cout << "Seed : " << seed << " | État après " << simulation.hours() << " h"
               << (simulation.finished() ? " : la reine est morte\n" : "\n");
 #endif
     return 0;
